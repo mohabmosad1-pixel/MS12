@@ -1,0 +1,2904 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MS Platform — Full System (All Updates)</title>
+    <style>
+        :root {
+            --bg: #e8eef5;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --row-border: #e2e8f0;
+            --soft: #f8fafc;
+            --top-bg: #0f172a;
+            --top-text: #ffffff;
+            --th-bg: #f8fafc;
+        }
+        body.dark-mode {
+            --bg: #0b1120;
+            --card: #111827;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --border: #334155;
+            --row-border: #1e293b;
+            --soft: #1e293b;
+            --top-bg: #020617;
+            --top-text: #f8fafc;
+            --th-bg: #1e293b;
+        }
+        body { font-family: Tahoma, Arial, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+
+        .login-wrap {
+            min-height: 100vh;
+            padding: 24px 15px;
+            background: radial-gradient(circle at top right, #1d4ed8 0%, #0f172a 55%, #020617 100%);
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-box {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+            background: var(--card);
+            color: var(--text);
+            padding: 30px 26px;
+            border-radius: 18px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.42);
+            text-align: center;
+            border: 1px solid rgba(148,163,184,0.25);
+        }
+        .login-actions { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; }
+        .brand-header { text-align: center; margin-bottom: 16px; }
+        .brand-logo { max-height: 82px; max-width: 200px; object-fit: contain; display: block; margin: 0 auto 10px; border-radius: 10px; }
+        .login-box h2 { margin: 0 0 6px; text-align: center; font-size: 26px; letter-spacing: 0.5px; }
+        .login-box p { margin: 0 0 14px; text-align: center; color: var(--muted); font-size: 13px; }
+        .sys-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 16px; }
+        .sys-pill { background: var(--soft); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: bold; }
+        .login-box label { display: block; text-align: center; font-weight: bold; margin-bottom: 4px; }
+        .login-box input { text-align: center; }
+
+        input, select, textarea { width: 100%; padding: 8px 10px; margin: 5px 0 10px; border: 1px solid var(--border); border-radius: 7px; box-sizing: border-box; font-size: 13px; font-family: Tahoma, Arial, sans-serif; background: var(--card); color: var(--text); }
+        button { padding: 8px 12px; border: none; border-radius: 7px; font-weight: bold; cursor: pointer; font-size: 12px; }
+        .btn-blue { background: #2563eb; color: #fff; }
+        .btn-green { background: #059669; color: #fff; }
+        .btn-red { background: #dc2626; color: #fff; }
+        .btn-dark { background: #334155; color: #fff; }
+        .btn-purple { background: #7c3aed; color: #fff; }
+        .btn-gold { background: #d97706; color: #fff; }
+        .btn-gray { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
+        .w-full { width: 100%; }
+
+        #app { display: none; padding: 14px; }
+        .topbar { background: var(--top-bg); color: var(--top-text); padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; }
+        .topbar-brand { display: inline-block; vertical-align: middle; margin-inline-end: 12px; }
+        .topbar-brand img { height: 34px; width: auto; vertical-align: middle; border-radius: 6px; margin-inline-end: 8px; background: #fff; padding: 2px; }
+        .topbar button { margin-inline-start: 5px; margin-top: 4px; }
+
+        .balances { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+        .bal { flex: 1; min-width: 145px; background: var(--card); padding: 12px 14px; border-radius: 9px; border-inline-start: 4px solid #2563eb; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .card { background: var(--card); padding: 16px; border-radius: 10px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); border: 1px solid var(--row-border); }
+        .section { display: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+        th, td { border: 1px solid var(--row-border); padding: 7px; text-align: inherit; }
+        th { background: var(--th-bg); }
+        .inline-inp { width: auto; display: inline-block; margin: 0 4px 6px 0; }
+        .prod-card { display: inline-block; width: 160px; border: 1px solid var(--border); border-radius: 9px; padding: 10px; margin: 0 0 10px 10px; vertical-align: top; text-align: inherit; background: var(--card); cursor: pointer; }
+        .prod-card:hover { border-color: #2563eb; background: var(--soft); }
+        .quick-btn { display: inline-block; margin: 0 0 6px 6px; padding: 7px 11px; border-radius: 8px; border: 1px solid #93c5fd; background: var(--soft); color: var(--text); font-weight: bold; font-size: 12px; cursor: pointer; }
+        .quick-btn:hover { background: #dbeafe; color: #1e3a8a; }
+        body.dark-mode .quick-btn:hover { background: #1e3a8a; color: #eff6ff; }
+        .date-pill { display: inline-block; margin: 0 0 6px 6px; padding: 7px 11px; border-radius: 7px; border: 1px solid var(--border); background: var(--soft); color: var(--text); font-weight: bold; font-size: 12px; cursor: pointer; }
+        .date-pill.active-date { background: #2563eb; color: #fff; border-color: #2563eb; }
+        .cart-item { background: var(--soft); padding: 8px; border-radius: 7px; margin-bottom: 6px; font-size: 13px; border: 1px solid transparent; cursor: pointer; }
+        .cart-item.selected-cart-item { border-color: #2563eb; background: rgba(37, 99, 235, 0.12); }
+        .qty-click { display: inline-block; background: #dbeafe; color: #1e3a8a; font-weight: bold; padding: 2px 8px; border-radius: 5px; cursor: pointer; border: 1px solid #93c5fd; }
+        .order-row { background: var(--soft); padding: 8px 10px; border: 1px solid var(--row-border); border-radius: 7px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+        .inv-box { border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; background: var(--soft); }
+        .summary-footer { background: var(--soft); border: 1px solid #93c5fd; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 13px; }
+        .badge-dr { color: #10b981; font-weight: bold; }
+        .badge-cr { color: #ef4444; font-weight: bold; }
+        .badge-warn { color: #d97706; font-weight: bold; }
+        .salary-box { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 10px; }
+        .staff-badge { display: inline-block; background: var(--soft); border: 1px solid #93c5fd; padding: 5px 10px; border-radius: 7px; font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+        .shortcut-strip { background: var(--soft); border: 1px dashed #2563eb; border-radius: 8px; padding: 7px 12px; margin-bottom: 10px; font-size: 12px; display: flex; flex-wrap: wrap; gap: 12px; }
+        .grid-2 { display: flex; flex-wrap: wrap; gap: 14px; }
+        .grid-2 > .col { flex: 1; min-width: 300px; }
+        canvas.chart-box { width: 100%; max-height: 290px; border: 1px solid var(--row-border); border-radius: 8px; background: var(--soft); display: block; margin-top: 8px; }
+        .pos-grid { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+        .pos-main { flex: 2; min-width: 310px; }
+        .pos-side { flex: 1; min-width: 290px; }
+
+        .receipt-designer-wrap { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; margin-top: 12px; }
+        .receipt-designer-controls { flex: 1.2; min-width: 300px; }
+        .receipt-designer-preview { flex: 1; min-width: 310px; }
+        .rcpt-sheet {
+            width: 100%;
+            max-width: 80mm;
+            margin: 0 auto;
+            padding: 12px 10px;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #000;
+            background: #fff;
+            border: 2px solid #000;
+            box-sizing: border-box;
+        }
+        .rcpt-sheet.rcpt-58 {
+            max-width: 58mm;
+            padding: 8px 6px;
+        }
+        .rcpt-center { text-align: center; }
+        .rcpt-logo { max-width: 150px; max-height: 68px; object-fit: contain; display: block; margin: 0 auto 6px; }
+        .rcpt-qr-wrap { text-align: center; margin: 4px auto 6px; }
+        .rcpt-qr-img { width: 78px; height: 78px; border: 1px solid #000; padding: 2px; background: #fff; display: inline-block; }
+        .rcpt-qr-cap { font-size: 10px; font-weight: bold; margin-top: 2px; }
+        .rcpt-branch-box { border: 1.5px solid #000; text-align: center; font-weight: bold; font-size: 13px; padding: 4px 6px; margin: 4px 0 6px; }
+        .rcpt-meta-box {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 4px;
+            align-items: center;
+            border: 1.5px solid #000;
+            padding: 6px;
+            font-size: 11.5px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        .rcpt-inv-num { border: 1.5px solid #000; padding: 2px 7px; font-size: 13px; font-weight: bold; text-align: center; }
+        .rcpt-meta-sub { grid-column: 1 / -1; text-align: start; font-size: 11.5px; border-top: 1px dashed #000; padding-top: 4px; margin-top: 2px; line-height: 1.5; }
+        .rcpt-tbl { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 11.5px; }
+        .rcpt-tbl th, .rcpt-tbl td { border: 1px solid #000; padding: 5px 5px; text-align: center; }
+        .rcpt-tbl th { background: #f1f5f9; font-weight: bold; }
+        .rcpt-tbl td.rcpt-item-nm { text-align: start; font-weight: bold; }
+        .rcpt-tot-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; margin: 4px 0; }
+        .rcpt-net-box { border: 2px solid #000; padding: 5px 7px; margin: 5px 0; display: flex; justify-content: space-between; font-size: 13.5px; font-weight: bold; }
+        .rcpt-policy { font-size: 10.5px; line-height: 1.45; margin-top: 5px; border-top: 1px dashed #000; padding-top: 4px; }
+        .rcpt-cust-msg { border: 1.5px solid #000; padding: 4px 6px; text-align: center; font-size: 11px; font-weight: bold; margin-top: 6px; }
+        .rcpt-footer { text-align: center; font-size: 11px; font-weight: bold; margin-top: 5px; }
+
+        .viewer-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.65);
+            z-index: 9999;
+            padding: 20px 14px;
+            overflow-y: auto;
+        }
+        .viewer-box {
+            max-width: 560px;
+            margin: 20px auto;
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        .owner-ai-bar {
+            display: none;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.14), rgba(37, 99, 235, 0.14));
+            border: 2px solid #7c3aed;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+        }
+        .owner-ai-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .owner-ai-title { font-weight: bold; font-size: 13.5px; color: var(--text); }
+        .owner-ai-status {
+            font-size: 11.5px;
+            font-weight: bold;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(5, 150, 105, 0.15);
+            color: #059669;
+        }
+        .owner-ai-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .owner-ai-row input[type="text"], .owner-ai-row input[type="password"] { margin: 0; }
+        .owner-ai-prompt { flex: 2; min-width: 240px; }
+        .owner-ai-key { flex: 1; min-width: 190px; }
+        .owner-ai-log {
+            margin-top: 8px;
+            font-size: 12px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            display: none;
+            white-space: pre-wrap;
+        }
+
+        .install-banner {
+            background: var(--soft);
+            border: 1px solid #2563eb;
+            border-radius: 10px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        #printArea { display: none; }
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea {
+                display: block !important;
+                position: absolute;
+                inset-inline-start: 0;
+                top: 0;
+                width: 100%;
+                margin: 0 auto;
+                padding: 2px;
+                background: #fff;
+                color: #000;
+            }
+            #printArea .rcpt-sheet { border: none; max-width: 100%; padding: 2px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="loginBox" class="login-wrap">
+    <div class="login-box">
+        <div class="login-actions">
+            <button id="loginThemeBtn" type="button" class="btn-gray">داكن / نهاري</button>
+            <button id="loginLangBtn" type="button" class="btn-gray">EN / عربي</button>
+        </div>
+        <div class="brand-header">
+            <img id="loginLogoImg" class="brand-logo" alt="Logo" style="display:none;">
+            <h2 id="loginStoreTitle">MS Platform</h2>
+            <p id="loginSubTxt">منصة إدارة الشركات والفروع ونقاط البيع والحسابات والموارد البشرية (أوفلاين)</p>
+        </div>
+        <div class="sys-pills">
+            <span class="sys-pill" id="pillOwner">مالك المنصة</span>
+            <span class="sys-pill" id="pillCompanies">شركات مستقلة</span>
+            <span class="sys-pill" id="pillBranches">+10 فروع لكل شركة</span>
+            <span class="sys-pill" id="pillOffline">يعمل بدون نت</span>
+            <span class="sys-pill" id="pillPwa">تطبيق كمبيوتر وتليفون</span>
+        </div>
+
+        <div class="install-banner" id="loginInstallBanner">
+            <span id="loginInstallHint">ثبّت النظام كتطبيق مستقل على الكمبيوتر أو التليفون للعمل السريع والأمان.</span>
+            <button id="installAppBtnLogin" type="button" class="btn-blue">تثبيت التطبيق</button>
+        </div>
+
+        <label id="lblPin">رقم السر / باسورد الدخول</label>
+        <input id="pinInp" type="password" autocomplete="off" placeholder="...">
+        <button id="loginBtn" type="button" class="btn-blue w-full">دخول</button>
+        <p id="err" style="color:#dc2626;font-size:13px;font-weight:bold;text-align:center;margin-top:10px;"></p>
+    </div>
+</div>
+
+<div id="app">
+    <div class="topbar">
+        <div class="topbar-brand">
+            <img id="topLogoImg" alt="Logo" style="display:none;">
+            <strong id="topStoreName" style="font-size:16px;">MS</strong>
+            <span id="userLabel" style="font-size:12px;color:#93c5fd;margin-inline-start:8px;"></span>
+        </div>
+        <button id="logoutBtn" type="button" class="btn-red" style="float:inline-end;">خروج</button>
+        <button id="themeBtn" type="button" class="btn-gray" style="float:inline-end;">داكن / نهاري</button>
+        <button id="langBtn" type="button" class="btn-gray" style="float:inline-end;">EN / عربي</button>
+        <button id="installAppBtnTop" type="button" class="btn-blue" style="float:inline-end;">تثبيت التطبيق</button>
+        <div style="clear:both;margin-top:8px;">
+            <button id="tabOwner" type="button" class="btn-gold ownerOnly">مالك المنصة والشركات</button>
+            <button id="tabPos" type="button" class="btn-blue companyOnly">نقطة البيع</button>
+            <button id="tabReturns" type="button" class="btn-red companyOnly">المرتجعات</button>
+            <button id="tabExpenses" type="button" class="btn-dark companyOnly">المصروفات</button>
+            <button id="tabSalary" type="button" class="btn-green companyOnly">المرتبات</button>
+            <button id="tabProd" type="button" class="btn-green companyOnly">المخزون</button>
+            <button id="tabBranchRequests" type="button" class="btn-gold companyOnly">طلب سلفة وإجازة <span id="pendingReqBadge" style="background:#dc2626;color:#fff;padding:1px 6px;border-radius:999px;font-size:11px;display:none;">0</span></button>
+            <button id="tabBranchCustody" type="button" class="btn-blue adminOnly">مخزون وعهدة الفروع</button>
+            <button id="tabDailyDetails" type="button" class="btn-purple adminOnly">التواريخ وتفاصيل البيع</button>
+            <button id="tabCustomers" type="button" class="btn-purple adminOnly">أرقام العملاء</button>
+            <button id="tabTreasury" type="button" class="btn-purple adminOnly">أرصدة الخزينة</button>
+            <button id="tabAnalytics" type="button" class="btn-purple adminOnly">تحليل البيانات والشركة</button>
+            <button id="tabAcc" type="button" class="btn-dark adminOnly">الحسابات والأرباح</button>
+            <button id="tabJournal" type="button" class="btn-purple adminOnly">القيود اليومية</button>
+            <button id="tabUsers" type="button" class="btn-blue adminOnly">فروع الشركة والموظفون</button>
+            <button id="tabInvoiceCfg" type="button" class="btn-dark adminOnly">إعدادات الفاتورة واللوجو</button>
+            <button id="backupBtn" type="button" class="btn-green ownerOnly">نسخة احتياطية كاملة</button>
+            <button id="exportCompanyBtn" type="button" class="btn-blue adminOnly">تصدير بيانات الشركة</button>
+            <button id="importJsonBtn" type="button" class="btn-purple adminOnly">استيراد JSON</button>
+            <input id="importJsonFileInp" type="file" accept=".json,application/json" style="display:none;">
+        </div>
+    </div>
+
+    <div id="liveSyncStatusBar" style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+        <div>
+            <span id="liveSyncIndicator" style="font-weight:bold;color:#059669;">🟢 متصل ومزامنة الفواتير الفورية نشطة (نفس الجهاز / المتصفح)</span>
+            <span id="liveSyncCompanyTag" style="margin-inline-start:10px;padding:2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--border);font-weight:bold;">الشركة النشطة: -</span>
+            <span id="liveSyncLastTime" style="color:var(--muted);margin-inline-start:8px;"></span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+            <input id="syncServerUrlInp" type="text" placeholder="رابط سيرفر المزامنة السحابية (اختياري للمزامنة بين أجهزة مختلفة)..." class="inline-inp" style="width:260px;margin:0;padding:5px 8px;">
+            <input id="syncRoomKeyInp" type="text" placeholder="كود قناة الربط (مثال: COMP-1)" class="inline-inp" style="width:150px;margin:0;padding:5px 8px;">
+            <button id="saveCloudSyncCfgBtn" type="button" class="btn-blue" style="padding:5px 10px;">حفظ الربط</button>
+            <button id="manualSyncNowBtn" type="button" class="btn-green" style="padding:5px 10px;">مزامنة الآن</button>
+        </div>
+    </div>
+
+    <div id="ownerAiCommanderBar" class="owner-ai-bar">
+        <div class="owner-ai-header">
+            <span class="owner-ai-title">✨ مساعد جيميناي الفوري لمالك المنصة (تعديل مباشر على نقطة البيع / المصاريف / المرتبات والنظام)</span>
+            <span id="aiModeStatusBadge" class="owner-ai-status">محرك التعديلات الفورية الآمن جاهز</span>
+        </div>
+        <div class="owner-ai-row">
+            <input id="ownerAiPromptInp" type="text" class="owner-ai-prompt" placeholder="اكتب التعديل المطلوب فوراً (مثال: غير عملة النظام إلى دولار، أو أضف خصم 50، أو فعل الوضع الليلي، أو أضف مصروف/مكافأة)...">
+            <input id="ownerAiKeyInp" type="password" class="owner-ai-key" placeholder="مفتاح Gemini API (اختياري لربط جيميناي المباشر)">
+            <button id="runOwnerAiBtn" type="button" class="btn-purple">إرسال وتنفيذ التعديل فوراً</button>
+            <button id="downloadUpdatedHtmlBtn" type="button" class="btn-green">تحميل ملف الكود المحدث</button>
+        </div>
+        <div id="ownerAiLogBox" class="owner-ai-log"></div>
+    </div>
+
+    <div id="secOwner" class="section">
+        <div class="card" style="border:2px solid #d97706;">
+            <h3 style="margin-top:0;">إعدادات حساب مالك المنصة وتغيير الباسورد</h3>
+            <input id="ownerPlatformNameInp" type="text" placeholder="اسم المنصة" class="inline-inp" style="width:210px;">
+            <input id="ownerNewPinInp" type="text" placeholder="باسورد مالك المنصة الجديد *" class="inline-inp" style="width:220px;">
+            <button id="saveOwnerPinBtn" type="button" class="btn-gold">حفظ باسورد مالك المنصة</button>
+            <span id="ownerPinSavedMsg" style="font-size:12px;font-weight:bold;color:#059669;margin-inline-start:8px;"></span>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">إدارة الشركات والمشتركين والاشتراكات (مالك المنصة فقط)</h3>
+            <input id="newCompName" type="text" placeholder="اسم الشركة *" class="inline-inp" style="width:190px;">
+            <input id="newCompAdminName" type="text" placeholder="اسم مدير الشركة" class="inline-inp" style="width:160px;">
+            <input id="newCompAdminPin" type="text" placeholder="باسورد دخول الشركة *" class="inline-inp" style="width:165px;">
+            <input id="newCompPhone" type="text" placeholder="تليفون الشركة" class="inline-inp" style="width:145px;">
+            <input id="newCompFee" type="number" step="0.01" placeholder="مبلغ الاشتراك" class="inline-inp" style="width:135px;">
+            <input id="newCompDuration" type="text" placeholder="مدة الاشتراك" class="inline-inp" style="width:185px;">
+            <input id="newCompExpiry" type="date" class="inline-inp" style="width:155px;">
+            <input id="newCompPlan" type="text" placeholder="الباقة / الترخيص" class="inline-inp" style="width:170px;">
+            <button id="addCompanyBtn" type="button" class="btn-green">+ إنشاء شركة جديدة</button>
+        </div>
+
+        <div class="card" id="editCompanyCard" style="display:none;border:2px solid #d97706;">
+            <h3 style="margin-top:0;">تعديل بيانات الشركة والاشتراك والباسورد</h3>
+            <input id="editCompId" type="hidden">
+            <label>اسم الشركة</label><input id="editCompName" type="text">
+            <label>باسورد دخول الشركة الحالي / الجديد</label><input id="editCompPin" type="text">
+            <label>تليفون الشركة</label><input id="editCompPhone" type="text">
+            <label>مبلغ الاشتراك</label><input id="editCompFee" type="number" step="0.01">
+            <label>مدة الاشتراك</label><input id="editCompDuration" type="text">
+            <label>تاريخ انتهاء الاشتراك</label><input id="editCompExpiry" type="date">
+            <label>الباقة / الترخيص</label><input id="editCompPlan" type="text">
+            <label>حالة الاشتراك</label>
+            <select id="editCompActive">
+                <option value="true">مفعّلة / Active</option>
+                <option value="false">موقوفة / Suspended</option>
+            </select>
+            <button id="saveCompEditBtn" type="button" class="btn-green">حفظ التعديلات</button>
+            <button id="cancelCompEditBtn" type="button" class="btn-gray">إلغاء</button>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">قائمة الشركات المسجلة على المنصة</h3>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>كود الشركة</th><th>اسم الشركة</th><th>باسورد الشركة</th><th>مبلغ الاشتراك</th>
+                            <th>مدة / انتهاء الاشتراك</th><th>الباقة</th><th>الفروع</th><th>إجمالي مبيعاتها</th>
+                            <th>الحالة</th><th>إدارة / دخول</th>
+                        </tr>
+                    </thead>
+                    <tbody id="companiesBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="secTreasury" class="section">
+        <div class="card">
+            <h3 style="margin-top:0;">أرصدة الخزينة والتفاصيل الكاملة للشركة</h3>
+            <div class="balances" style="margin-bottom:0;">
+                <div class="bal"><div>كاش / Cash</div><strong id="bCash">0.00</strong></div>
+                <div class="bal"><div>فيزا / Visa</div><strong id="bVisa">0.00</strong></div>
+                <div class="bal"><div>فودافون كاش / Vodafone</div><strong id="bVoda">0.00</strong></div>
+                <div class="bal"><div>إنستاباي / InstaPay</div><strong id="bInsta">0.00</strong></div>
+                <div class="bal"><div>الإجمالي / Total</div><strong id="bTotal">0.00</strong></div>
+            </div>
+            <div class="balances" style="margin-top:12px;margin-bottom:0;">
+                <div class="bal" style="border-inline-start-color:#dc2626;"><div>المصاريف / Expenses</div><strong id="bExpenses" class="badge-cr">0.00</strong></div>
+                <div class="bal" style="border-inline-start-color:#059669;"><div>الدفعات المسددة / Paid Obl.</div><strong id="bOblPaid" class="badge-dr">0.00</strong></div>
+                <div class="bal" style="border-inline-start-color:#7c3aed;"><div>الالتزامات المتبقية (اللي عليا)</div><strong id="bOblRem" class="badge-cr">0.00</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="secPos" class="section">
+        <div class="pos-grid">
+            <div class="pos-main">
+                <div class="shortcut-strip">
+                    <span><strong>F1:</strong> إتمام الفاتورة وطباعتها</span>
+                    <span><strong>F2:</strong> تطبيق / تعديل الخصم</span>
+                    <span><strong>F4:</strong> تعديل كمية الصنف المحدد</span>
+                    <span><strong>Esc:</strong> تفريغ السلة</span>
+                </div>
+                <div class="card">
+                    <h3 style="margin-top:0;">كود موظف البايع (مطلوب لإتمام الفاتورة) *</h3>
+                    <input id="posEmpCode" type="text" placeholder="مثال: 013 *" class="inline-inp" style="max-width:240px;">
+                    <div id="posEmpPreview" class="staff-badge">-</div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-top:0;">أوامر سريعة — الأكثر مبيعاً</h3>
+                    <div id="posQuickTopBox"></div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-top:0;">بحث بالكود أو الباركود أو الاسم</h3>
+                    <input id="posSearch" type="text" placeholder="اكتب كود المنتج أو الباركود أو الاسم...">
+                    <div id="posList" style="margin-top:10px;"></div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-top:0;">بيانات العميل والفاتورة</h3>
+                    <div style="background:var(--soft);padding:10px;border-radius:8px;margin-bottom:10px;">
+                        <input id="custName" type="text" placeholder="اسم العميل بالكامل *" class="inline-inp" style="width:230px;">
+                        <input id="custPhone" type="text" placeholder="رقم تليفون العميل *" class="inline-inp" style="width:220px;">
+                    </div>
+                    <div id="priceFloorAlertBox" style="display:none;background:rgba(220,38,38,0.12);border:1.5px solid #dc2626;color:#dc2626;padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:bold;margin-bottom:8px;"></div>
+                    <div id="cartList"></div>
+                    <p>عدد القطع: <strong id="cartQtyTotal">0</strong> | قبل الخصم: <strong id="cartSub">0.00</strong></p>
+                    <label>خصم / Discount (F2)</label>
+                    <input id="cartDisc" type="number" min="0" step="0.01" value="0" style="max-width:200px;">
+                    <p style="font-size:15px;">بعد الخصم (المطلوب): <strong id="cartNet" style="color:#2563eb;">0.00</strong></p>
+                    <div style="background:var(--soft);padding:12px;border-radius:8px;margin-bottom:12px;">
+                        <label>كاش / Cash</label><input id="payCash" type="number" min="0" step="0.01" value="0" style="max-width:220px;">
+                        <label>معاملة أخرى / Other Payment</label><input id="payOther" type="number" min="0" step="0.01" value="0" style="max-width:220px;">
+                        <label>نوع المعاملة / Type</label>
+                        <select id="payOtherType" style="max-width:220px;">
+                            <option value="فيزا">فيزا / Visa</option>
+                            <option value="فودافون كاش">فودافون كاش / Vodafone Cash</option>
+                            <option value="إنستاباي">إنستاباي / InstaPay</option>
+                        </select>
+                        <p style="margin:6px 0 0;">المدفوع: <strong id="paidSum">0.00</strong> | الباقي: <strong id="changeDue">0.00</strong></p>
+                    </div>
+                    <div id="priceOverrideAuthBox" style="display:none;background:rgba(217,119,6,0.12);border:1.5px solid #d97706;border-radius:8px;padding:10px 12px;margin-bottom:12px;">
+                        <label style="font-weight:bold;color:#d97706;margin-bottom:4px;">باسورد موافقة الإدارة للبيع بأقل من آخر سعر للقطعة *</label>
+                        <input id="posPriceOverridePin" type="password" placeholder="أدخل باسورد اعتماد الإدارة..." style="max-width:260px;margin-bottom:4px;">
+                        <div id="posPriceOverrideStatus" style="font-size:12px;font-weight:bold;color:#dc2626;"></div>
+                    </div>
+                    <button id="sellBtn" type="button" class="btn-blue">إتمام الفاتورة وطباعتها (F1)</button>
+                    <button id="quickDiscBtn" type="button" class="btn-gold">خصم (F2)</button>
+                    <button id="quickQtyBtn" type="button" class="btn-purple">تعديل كمية المحدد (F4)</button>
+                    <button id="printLastBtn" type="button" class="btn-dark">إظهار / طباعة آخر فاتورة</button>
+                    <button id="clearCartBtn" type="button" class="btn-gray">تفريغ / Clear (Esc)</button>
+                    <p id="posFormErr" style="color:#dc2626;font-size:13px;font-weight:bold;margin:8px 0 0;"></p>
+                </div>
+            </div>
+            <div class="pos-side">
+                <div class="card">
+                    <h3 id="branchBoxTitle" style="margin-top:0;">فواتير الفرع اليوم</h3>
+                    <div id="myBranchInvoicesBox"></div>
+                    <div class="summary-footer">
+                        <div>المباع اليوم: <strong id="sumSoldQty">0</strong> | <strong id="sumSoldAmt" class="badge-dr">0.00</strong></div>
+                        <hr style="border:none;border-top:1px solid var(--border);margin:8px 0;">
+                        <div>المرتجع اليوم: <strong id="sumRetQty">0</strong> | <strong id="sumRetAmt" class="badge-cr">0.00</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="secReturns" class="section">
+        <div class="card" style="border:2px solid #dc2626;">
+            <h3 style="margin-top:0;">المرتجعات والاستبدال</h3>
+            <div style="background:var(--soft);padding:12px;border-radius:8px;margin-bottom:12px;">
+                <input id="retSearchInvoiceInp" type="text" placeholder="رقم الفاتورة..." class="inline-inp" style="width:165px;">
+                <input id="retSearchQueryInp" type="text" placeholder="اسم العميل أو رقم تليفونه..." class="inline-inp" style="width:230px;">
+                <input id="retSearchDayInp" type="date" class="inline-inp" style="width:170px;">
+                <button id="retAllDaysBtn" type="button" class="btn-gray">كل الأيام</button>
+                <button id="searchReturnBtn" type="button" class="btn-blue">بحث عن الفواتير</button>
+                <button id="printLastRetBtn" type="button" class="btn-purple">إظهار / طباعة آخر مرتجع</button>
+            </div>
+            <div style="background:var(--soft);padding:12px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;">
+                <label style="font-weight:bold;color:#dc2626;">باسورد اعتماد المرتجع / الاستبدال الخاص بالفرع *</label>
+                <input id="returnBranchAuthPin" type="password" placeholder="باسورد المرتجع *" style="max-width:280px;margin-bottom:0;">
+                <p id="retAuthMsg" style="color:#dc2626;font-size:12px;font-weight:bold;margin:6px 0 0;"></p>
+            </div>
+            <div id="returnResultsBox" style="margin-top:10px;"></div>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0;">سجل المرتجعات وفرق الاستبدال</h3>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr><th>النوع</th><th>الفاتورة</th><th>العميل</th><th>الفرع</th><th>الأصناف / البديل</th><th>السبب</th><th>المبلغ / فرق استبدال</th><th>التاريخ</th><th>طباعة</th></tr>
+                    </thead>
+                    <tbody id="returnsTabBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="secBranchCustody" class="section">
+        <div class="card adminOnly">
+            <h3 style="margin-top:0;">مخزون وعهدة فروع الشركة وتعديلها السريع</h3>
+            <select id="custodyBranchFilter" class="inline-inp" style="width:240px;"></select>
+            <input id="custodySearchInp" type="text" placeholder="بحث بالكود أو اسم الصنف..." class="inline-inp" style="width:240px;">
+            <div id="allBranchesCustodyBox" style="margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <div id="secDailyDetails" class="section">
+        <div class="card adminOnly">
+            <h3 style="margin-top:0;">التواريخ وتفاصيل البيع اليومية للشركة</h3>
+            <div style="margin-bottom:10px;">
+                <input id="dailySearchDateInp" type="date" class="inline-inp" style="width:185px;">
+                <input id="dailySearchNameInp" type="text" placeholder="بحث باسم الشركة / الفرع / الموظف..." class="inline-inp" style="width:260px;">
+                <button id="dailySearchBtn" type="button" class="btn-blue">بحث اليوم</button>
+                <button id="dailyShowAllDatesBtn" type="button" class="btn-gray">عرض كل التواريخ</button>
+            </div>
+            <div id="dailyQuickDatesBox" style="margin-bottom:12px;"></div>
+            <div class="balances">
+                <div class="bal"><div>إجمالي مبيعات اليوم</div><strong id="ddSalesAmt" class="badge-dr">0.00</strong></div>
+                <div class="bal"><div>إجمالي القطع المباعة</div><strong id="ddSoldQty">0</strong></div>
+                <div class="bal"><div>إجمالي المرتجع</div><strong id="ddRetQty" class="badge-cr">0</strong></div>
+                <div class="bal"><div>عدد الفواتير</div><strong id="ddInvoicesCount">0</strong></div>
+            </div>
+            <div class="grid-2">
+                <div class="col">
+                    <h4>الأصناف المباعة والمرتجعة</h4>
+                    <table><thead><tr><th>الصنف</th><th>الفرع</th><th>مباع</th><th>مرتجع</th><th>القيمة</th></tr></thead><tbody id="ddItemsBody"></tbody></table>
+                </div>
+                <div class="col">
+                    <h4>أسماء الموظفين وعدد القطع المباعة</h4>
+                    <table><thead><tr><th>الكود</th><th>الاسم</th><th>الفرع</th><th>القطع</th><th>المبيعات</th></tr></thead><tbody id="ddStaffBody"></tbody></table>
+                </div>
+            </div>
+            <h4>تفاصيل الفواتير</h4>
+            <div id="ddInvoicesList"></div>
+        </div>
+    </div>
+
+    <div id="secExpenses" class="section">
+        <div class="card">
+            <h3 style="margin-top:0;">مصروف عام / صرف مرتب ومستحقات / سلفة / سداد دفعة التزام</h3>
+            <select id="expType" class="inline-inp">
+                <option value="expense">مصروف عام / General Expense</option>
+                <option value="salary_pay">صرف مرتب ومستحقات موظف / Salary & Dues Payout</option>
+                <option value="emp" class="adminOnly">سلفة موظف مباشرة (للإدارة) / Direct Advance</option>
+                <option value="obligation_pay">سداد دفعة من التزام / Obligation Payment</option>
+            </select>
+            <select id="expStaffSelect" class="inline-inp" style="display:none;min-width:210px;"></select>
+            <input id="expSalMonth" type="month" class="inline-inp" style="display:none;width:155px;">
+            <select id="expOblSelect" class="inline-inp" style="display:none;min-width:240px;"></select>
+            <input id="expEmpCode" type="text" placeholder="كود الموظف" class="inline-inp" style="width:140px;">
+            <input id="expEmpName" type="text" placeholder="اسم الموظف" class="inline-inp" style="width:175px;">
+            <input id="expNote" type="text" placeholder="البيان / Note" class="inline-inp">
+            <input id="expAmt" type="number" step="0.01" placeholder="المبلغ / Amount" class="inline-inp" style="width:130px;">
+            <select id="expMethod" class="inline-inp">
+                <option value="كاش">كاش / Cash</option>
+                <option value="فيزا">فيزا / Visa</option>
+                <option value="فودافون كاش">فودافون كاش / Vodafone</option>
+                <option value="إنستاباي">إنستاباي / InstaPay</option>
+            </select>
+            <button id="addExpBtn" type="button" class="btn-dark">حفظ وطباعة / Save & Print</button>
+            <div id="expSalarySummaryHint" style="display:none;margin:8px 0;padding:8px 12px;border-radius:8px;background:var(--soft);border:1px solid var(--border);font-size:12px;"></div>
+            <table>
+                <thead><tr><th>النوع</th><th>الطرف / الكود</th><th>البيان</th><th>المبلغ</th><th>الطريقة</th><th>المسؤول</th><th>التاريخ</th><th>فاتورة</th></tr></thead>
+                <tbody id="expBody"></tbody>
+            </table>
+        </div>
+
+        <div class="card adminOnly" id="obligationsCard">
+            <h3 style="margin-top:0;">إدارة الالتزامات</h3>
+            <input id="oblCode" type="text" placeholder="كود" class="inline-inp" style="width:120px;">
+            <input id="oblPersonName" type="text" placeholder="الاسم" class="inline-inp" style="width:200px;">
+            <input id="oblTitle" type="text" placeholder="البيان" class="inline-inp" style="width:200px;">
+            <input id="oblAmt" type="number" step="0.01" placeholder="إجمالي المبلغ" class="inline-inp" style="width:160px;">
+            <button id="addOblBtn" type="button" class="btn-purple">+ إضافة التزام</button>
+            <p>الإجمالي: <strong id="totalOblOrig">0.00</strong> | المدفوع: <strong id="totalOblPaid" class="badge-dr">0.00</strong> | المتبقي: <strong id="totalOblRem" class="badge-cr">0.00</strong></p>
+            <table><thead><tr><th>الكود</th><th>الاسم</th><th>البيان</th><th>الأصلي</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>تحكم</th></tr></thead><tbody id="oblBody"></tbody></table>
+            <h4>سجل الدفعات المسددة</h4>
+            <table><thead><tr><th>الكود</th><th>الاسم</th><th>المدفوع</th><th>الطريقة</th><th>المسؤول</th><th>التاريخ</th><th>فاتورة</th></tr></thead><tbody id="oblPaymentsBody"></tbody></table>
+        </div>
+
+        <div class="card adminOnly" id="empAdvancesCard">
+            <h3 style="margin-top:0;">سلف ومسحوبات وصرف مرتبات الموظفين</h3>
+            <table><thead><tr><th>الكود</th><th>الاسم</th><th>البيان</th><th>المبلغ</th><th>الطريقة</th><th>المسؤول</th><th>التاريخ</th><th>فاتورة</th></tr></thead><tbody id="empTxBody"></tbody></table>
+            <h4>إجمالي المسحوبات والمصروفات لكل موظف</h4>
+            <table><thead><tr><th>الكود</th><th>الاسم</th><th>عدد الحركات</th><th>الإجمالي</th></tr></thead><tbody id="empTotalsBody"></tbody></table>
+        </div>
+    </div>
+
+    <div id="secBranchRequests" class="section">
+        <div class="grid-2">
+            <div class="col card">
+                <h3 style="margin-top:0;">طلب سلفة موظف</h3>
+                <label>كود الموظف *</label><input id="reqAdvEmpCode" type="text">
+                <label>اسم الموظف *</label><input id="reqAdvEmpName" type="text">
+                <label>مبلغ السلفة المطلوب *</label><input id="reqAdvAmount" type="number" step="0.01">
+                <label>الشهر المستحق عليه الخصم</label><input id="reqAdvMonth" type="month">
+                <label>السبب</label><input id="reqAdvNote" type="text">
+                <button id="submitAdvReqBtn" type="button" class="btn-gold w-full">إرسال طلب السلفة للإدارة</button>
+            </div>
+            <div class="col card">
+                <h3 style="margin-top:0;">طلب إجازة موظف</h3>
+                <label>كود الموظف *</label><input id="reqLvEmpCode" type="text">
+                <label>اسم الموظف *</label><input id="reqLvEmpName" type="text">
+                <label>تاريخ يوم الإجازة *</label><input id="reqLvDate" type="date">
+                <label>عدد أيام الإجازة *</label><input id="reqLvDays" type="number" min="1" value="1">
+                <label>سبب الإجازة</label><input id="reqLvNote" type="text">
+                <button id="submitLvReqBtn" type="button" class="btn-blue w-full">إرسال طلب الإجازة للإدارة</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0;">سجل واعتمادات السلف والإجازات</h3>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead><tr><th>النوع</th><th>الفرع</th><th>الموظف</th><th>التفاصيل</th><th>المبلغ/الأيام</th><th>إجمالي الإجازات</th><th>الحالة</th><th class="adminOnly">قرار الإدارة</th></tr></thead>
+                    <tbody id="requestsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="secCustomers" class="section">
+        <div class="card adminOnly">
+            <h3 style="margin-top:0;">أرقام عملاء الشركة حسب الفرع</h3>
+            <select id="custBranchFilter" class="inline-inp" style="width:220px;"></select>
+            <input id="custDirectorySearch" type="text" placeholder="بحث بالاسم أو الرقم..." class="inline-inp" style="width:220px;">
+            <button id="copyBranchPhonesBtn" type="button" class="btn-green">نسخ أرقام الفرع المحدد</button>
+            <button id="exportBranchPhonesCsvBtn" type="button" class="btn-blue">تصدير CSV للفرع</button>
+            <span id="copyCustMsg" style="font-size:12px;font-weight:bold;color:#059669;margin-inline-start:8px;"></span>
+            <table><thead><tr><th>الفرع</th><th>اسم العميل</th><th>التليفون</th><th>الفواتير</th><th>الإجمالي</th><th>آخر شراء</th></tr></thead><tbody id="customersDirBody"></tbody></table>
+        </div>
+    </div>
+
+    <div id="secSalary" class="section">
+        <div class="card">
+            <h3 style="margin-top:0;">مرتب وعمولة وتأمينات الموظف حسب الشهر</h3>
+            <div class="salary-box">
+                <div class="grid-2">
+                    <div class="col"><label>الموظف</label><select id="salStaffSelect"></select></div>
+                    <div class="col"><label>الشهر</label><input id="salMonthInp" type="month"></div>
+                </div>
+                <div style="margin-top:8px;">
+                    <button id="revealSalBtn" type="button" class="btn-green">إظهار مرتب الشهر</button>
+                    <button id="printSalBtn" type="button" class="btn-dark">طباعة فاتورة مرتب الشهر</button>
+                </div>
+                <div id="secretPromptBox" style="display:none;margin-top:12px;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;">
+                    <label style="color:#dc2626;font-weight:bold;">كلمة سر الموظف لعرض المرتب</label>
+                    <input id="verifySecretInp" type="password" style="max-width:260px;">
+                    <button id="confirmSecretBtn" type="button" class="btn-blue">تأكيد</button>
+                    <p id="secretErr" style="color:#dc2626;font-size:13px;font-weight:bold;margin:6px 0 0;"></p>
+                </div>
+                <div id="salaryResultBox" style="display:none;margin-top:12px;padding:12px;border:1px solid #059669;border-radius:8px;background:var(--soft);">
+                    <p>الشهر: <strong id="resPayMonth" style="color:#2563eb;">-</strong> | الموظف: <strong id="resStaffName"></strong> (<strong id="resStaffCode"></strong>) | الفرع: <strong id="resStaffBranch">-</strong></p>
+                    <p>الأساسي: <strong id="resBaseSal">0.00</strong> | ساعات العقد: <strong id="resContractHrs">9</strong></p>
+                    <p>الحضور: <strong id="resPresentDays">0</strong> | الإجازات: <strong id="resLeaveDays" class="badge-cr">0</strong></p>
+                    <p>الساعات: <strong id="resWorkedHrs">0.00</strong> | نقص: <strong id="resShortHrs" class="badge-cr">0.00</strong> | إضافي: <strong id="resExtraHrs" class="badge-dr">0.00</strong></p>
+                    <p>قطع اليوم: <strong id="resDayQty">0</strong> | قطع الشهر: <strong id="resMonthQty">0</strong> | مبيعات الشهر: <strong id="resMonthSales">0.00</strong></p>
+                    <p>العمولة: <strong id="resCommTotal">0.00</strong> (قطعة: <strong id="resUnitComm">0.00</strong> | نسبة: <strong id="resPctComm">0%</strong>)</p>
+                    <p>مكافآت وإضافي الشهر: <strong id="resOtPay" class="badge-dr">0.00</strong> | التأمينات: <strong id="resInsDed" class="badge-cr">0.00</strong> | السلف: <strong id="resAdvDed" class="badge-cr">0.00</strong> | الخصومات: <strong id="resAttDed" class="badge-cr">0.00</strong></p>
+                    <p id="resAdminNoteLine" style="font-size:12px;color:var(--muted);"></p>
+                    <p style="font-size:15px;">صافي المستحق عن شهر <strong id="resPayMonth2">-</strong>: <strong id="resGrandTotal" style="color:#10b981;">0.00</strong></p>
+                </div>
+            </div>
+        </div>
+        <div class="card adminOnly" id="adminMonthlyAdjustCard" style="border:2px solid #059669;">
+            <h3 style="margin-top:0;">تحكم الإدارة في مخصصات وخصومات مرتب الشهر</h3>
+            <input id="adjMonthInp" type="month" class="inline-inp" style="width:170px;">
+            <select id="adjStaffSel" class="inline-inp" style="width:200px;"></select>
+            <input id="adjCustomBasic" type="number" step="0.01" placeholder="أساسي الشهر (اختياري)" class="inline-inp" style="width:165px;">
+            <input id="adjBonus" type="number" step="0.01" placeholder="إضافي / مكافأة الشهر" class="inline-inp" style="width:165px;">
+            <input id="adjDeduction" type="number" step="0.01" placeholder="خصم إداري للشهر" class="inline-inp" style="width:160px;">
+            <input id="adjNote" type="text" placeholder="ملاحظة الإدارة للموظف..." class="inline-inp" style="width:220px;">
+            <button id="saveMonthlyAdjBtn" type="button" class="btn-green">حفظ تعديل مرتب الشهر</button>
+        </div>
+        <div class="card adminOnly" id="adminFingerprintCard">
+            <h3 style="margin-top:0;">شيت البصمة والحضور والإجازات</h3>
+            <input id="attFileInp" type="file" accept=".xlsx,.csv,.txt,.xls,.html" class="inline-inp" style="width:270px;">
+            <button id="clearAttBtn" type="button" class="btn-gray">مسح سجلات البصمة</button>
+            <table><thead><tr><th>الكود</th><th>الموظف</th><th>الفرع</th><th>العقد</th><th>حضور</th><th>إجازة</th><th>ساعات</th><th>نقص</th><th>إضافي</th><th>مكافأة الإضافي</th><th>الخصم</th></tr></thead><tbody id="attSummaryBody"></tbody></table>
+            <h4>تفاصيل أيام البصمة</h4>
+            <table><thead><tr><th>الكود</th><th>الاسم</th><th>التاريخ</th><th>الحالة</th><th>دخول</th><th>خروج</th><th>الساعات</th><th>الفرق</th><th>إضافي/خصم</th></tr></thead><tbody id="attLogsBody"></tbody></table>
+        </div>
+        <div class="card adminOnly" id="adminSalaryCard">
+            <h3 style="margin-top:0;">إدارة بيانات الموظفين</h3>
+            <table><thead><tr><th>الكود</th><th>الاسم</th><th>الفرع</th><th>المرتب</th><th>التأمينات</th><th>الساعات</th><th>خصم الساعة</th><th>أجر الإضافي</th><th>العمولة</th><th>حد الإجازات</th><th>السر</th><th>تحكم</th></tr></thead><tbody id="adminSalaryBody"></tbody></table>
+        </div>
+    </div>
+
+    <div id="secProd" class="section">
+        <div class="card adminOnly">
+            <h3 style="margin-top:0;">إضافة صنف جديد للشركة</h3>
+            <input id="pCode" type="text" placeholder="كود المنتج" class="inline-inp" style="width:155px;">
+            <input id="pBarcode" type="text" placeholder="الباركود" class="inline-inp" style="width:155px;">
+            <input id="pName" type="text" placeholder="اسم الصنف" class="inline-inp">
+            <input id="pCost" type="number" step="0.01" placeholder="سعر الشراء" class="inline-inp" style="width:125px;">
+            <input id="pPrice" type="number" step="0.01" placeholder="سعر البيع" class="inline-inp" style="width:125px;">
+            <input id="pMinPrice" type="number" step="0.01" placeholder="آخر سعر للقطعة (حد أدنى)" class="inline-inp" style="width:175px;">
+            <input id="pQty" type="number" placeholder="رصيد إدارة الشركة" class="inline-inp" style="width:135px;">
+            <button id="addProdBtn" type="button" class="btn-green">إضافة</button>
+        </div>
+        <div class="card adminOnly" style="border:2px solid #2563eb;">
+            <h3 style="margin-top:0;">إدخال / إخراج / تعديل رصيد مخزون فرع مباشرة</h3>
+            <div style="margin-bottom:8px;">
+                <button id="modeAddBtn" type="button" class="btn-green">+ إدخال رصيد</button>
+                <button id="modeOutBtn" type="button" class="btn-red">- إخراج رصيد</button>
+                <button id="modeSetBtn" type="button" class="btn-purple">= تعديل رصيد مباشر</button>
+                <span id="stockModeHint" style="font-size:12px;font-weight:bold;color:#2563eb;margin-inline-start:8px;">الوضع الحالي: إدخال / إخراج (+/- كمية)</span>
+            </div>
+            <select id="assignBranchSel" class="inline-inp" style="width:210px;"></select>
+            <select id="assignProdSel" class="inline-inp" style="width:250px;"></select>
+            <select id="stockActionModeSel" class="inline-inp" style="width:195px;">
+                <option value="delta">إدخال / إخراج (+/- كمية)</option>
+                <option value="set_exact">ضبط الرصيد الفعلي مباشرة (= كمية)</option>
+            </select>
+            <input id="assignQtyInp" type="number" step="1" placeholder="الكمية (مثال: 10 أو -5)" class="inline-inp" style="width:210px;">
+            <input id="stockAdjustReasonInp" type="text" placeholder="سبب التعديل / جرد فعلي" class="inline-inp" style="width:220px;">
+            <button id="assignStockBtn" type="button" class="btn-blue">تطبيق على مخزون الفرع</button>
+            <div id="assignStockMsg" style="font-size:12px;font-weight:bold;margin-top:6px;color:#059669;"></div>
+        </div>
+        <div class="card adminOnly" id="editProdCard" style="display:none;border:2px solid #059669;">
+            <h3 style="margin-top:0;">تعديل صنف</h3>
+            <input id="editProdId" type="hidden">
+            <label>الكود</label><input id="editProdCode" type="text">
+            <label>الباركود</label><input id="editProdBarcode" type="text">
+            <label>الاسم</label><input id="editProdName" type="text">
+            <label>الشراء</label><input id="editProdCost" type="number" step="0.01">
+            <label>البيع</label><input id="editProdPrice" type="number" step="0.01">
+            <label>آخر سعر للقطعة (الحد الأدنى المسموح للبيع من الشركة)</label><input id="editProdMinPrice" type="number" step="0.01">
+            <label>رصيد الإدارة</label><input id="editProdQty" type="number">
+            <button id="saveProdEditBtn" type="button" class="btn-green">حفظ</button>
+            <button id="cancelProdEditBtn" type="button" class="btn-gray">إلغاء</button>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0;" id="stockTableTitle">مخزون الشركة وأرصدة كل الفروع</h3>
+            <input id="stockSearchInp" type="text" placeholder="بحث..." class="inline-inp" style="width:280px;">
+            <div style="overflow-x:auto;">
+                <table><thead><tr id="prodHeadRow"></tr></thead><tbody id="prodBody"></tbody></table>
+            </div>
+        </div>
+    </div>
+
+    <div id="secAnalytics" class="section">
+        <div class="card">
+            <h3 style="margin-top:0;">تحليل أداء الشركة والرسوم البيانية</h3>
+            <div class="balances">
+                <div class="bal"><div>القطع المباعة</div><strong id="anSoldQty">0</strong></div>
+                <div class="bal"><div>القطع المرتجعة</div><strong id="anRetQty" class="badge-cr">0</strong></div>
+                <div class="bal"><div>أكثر شهر مبيعاً</div><strong id="anTopMonth" class="badge-dr">-</strong></div>
+                <div class="bal"><div>الأكثر ركوداً</div><strong id="anSlowProd">-</strong></div>
+            </div>
+            <div class="grid-2">
+                <div class="col"><h4>مبيعات كل شهر</h4><canvas id="monthlySalesChart" class="chart-box" width="520" height="260"></canvas></div>
+                <div class="col"><h4>أكثر الأصناف مبيعاً</h4><canvas id="topProductsChart" class="chart-box" width="520" height="260"></canvas></div>
+            </div>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0;">الأكثر مبيعاً والأكثر ركوداً في كل فرع</h3>
+            <table><thead><tr><th>الفرع</th><th>الأكثر مبيعاً</th><th>القطع</th><th>الأكثر ركوداً</th><th>المبيعات</th></tr></thead><tbody id="topByBranchBody"></tbody></table>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0;">مباع ومرتجع كل صنف</h3>
+            <table><thead><tr><th>الصنف</th><th>المباع</th><th>المرتجع</th><th>الصافي</th><th>قيمة المباع</th><th>قيمة المرتجع</th></tr></thead><tbody id="prodSoldRetBody"></tbody></table>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0;">سجل المرتجعات والأسباب</h3>
+            <table><thead><tr><th>الفاتورة</th><th>العميل</th><th>الفرع</th><th>الأصناف</th><th>السبب</th><th>المبلغ</th><th>التاريخ</th><th>طباعة</th></tr></thead><tbody id="returnsLogBody"></tbody></table>
+        </div>
+    </div>
+
+    <div id="secAcc" class="section">
+        <div class="card">
+            <h3 style="margin-top:0;">ملخص فروع الشركة</h3>
+            <table><thead><tr><th>الفرع</th><th>القطع المباعة</th><th>صافي المبيعات</th><th>المرتجعات</th><th>المصاريف والسلف</th></tr></thead><tbody id="adminBranchesBody"></tbody></table>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0;">الحسابات والأرباح</h3>
+            <p>صافي المبيعات: <strong id="accSales">0.00</strong></p>
+            <p>المرتجعات وفرق الاستبدال: <strong id="accReturns" class="badge-cr">0.00</strong></p>
+            <p>التكلفة: <strong id="accCogs">0.00</strong></p>
+            <p>المصروفات والسلف: <strong id="accOut">0.00</strong></p>
+            <p>صافي الربح: <strong id="accProfit">0.00</strong></p>
+            <h4>فواتير الشركة</h4>
+            <table><thead><tr><th>#</th><th>العميل</th><th>الفرع / الموظف</th><th>القطع</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th><th>عرض / طباعة</th></tr></thead><tbody id="salesBody"></tbody></table>
+        </div>
+    </div>
+
+    <div id="secJournal" class="section">
+        <div class="card">
+            <h3 style="margin-top:0;">قيد يومي</h3>
+            <input id="jDesc" type="text" placeholder="البيان" class="inline-inp" style="width:250px;">
+            <input id="jDrAcc" type="text" placeholder="مدين" class="inline-inp" style="width:200px;">
+            <input id="jCrAcc" type="text" placeholder="دائن" class="inline-inp" style="width:200px;">
+            <input id="jAmt" type="number" step="0.01" placeholder="المبلغ" class="inline-inp" style="width:130px;">
+            <button id="addJournalBtn" type="button" class="btn-purple">ترحيل</button>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0;">القيود اليومية للشركة</h3>
+            <p>مدين: <strong id="jTotalDr" class="badge-dr">0.00</strong> | دائن: <strong id="jTotalCr" class="badge-cr">0.00</strong></p>
+            <table><thead><tr><th>#</th><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>المبلغ</th><th>المستخدم</th></tr></thead><tbody id="journalBody"></tbody></table>
+        </div>
+    </div>
+
+    <div id="secUsers" class="section">
+        <div class="card">
+            <h3 style="margin-top:0;">إضافة فرع جديد للشركة</h3>
+            <input id="newFullName" type="text" placeholder="اسم الفرع *" class="inline-inp">
+            <input id="newPin" type="text" placeholder="باسورد دخول الفرع *" class="inline-inp" style="width:145px;">
+            <input id="newReturnPin" type="text" placeholder="باسورد المرتجع للفرع *" class="inline-inp" style="width:160px;">
+            <input id="newPhone" type="text" placeholder="تليفون الفرع" class="inline-inp" style="width:150px;">
+            <input id="newFbUrl" type="text" placeholder="رابط فيسبوك الفرع" class="inline-inp" style="width:210px;">
+            <select id="newR" class="inline-inp">
+                <option value="cashier">فرع / Cashier</option>
+                <option value="admin">إدارة الفرع / Admin</option>
+            </select>
+            <div>
+                <label>لوجو الفرع:</label>
+                <input id="newBranchLogoFile" type="file" accept="image/*" class="inline-inp" style="width:240px;">
+                <img id="newBranchLogoPreview" alt="Logo" style="max-height:42px;display:none;vertical-align:middle;border-radius:6px;background:#fff;padding:2px;">
+            </div>
+            <button id="addUserBtn" type="button" class="btn-blue">إضافة فرع للشركة</button>
+        </div>
+        <div class="card" id="editUserCard" style="display:none;border:2px solid #2563eb;">
+            <h3 style="margin-top:0;">تعديل الفرع</h3>
+            <input id="editOldPin" type="hidden">
+            <label>اسم الفرع</label><input id="editFullName" type="text">
+            <label>باسورد دخول الفرع</label><input id="editPin" type="text">
+            <label>باسورد المرتجع</label><input id="editReturnPin" type="text">
+            <label>تليفون الفرع</label><input id="editPhone" type="text">
+            <label>رابط فيسبوك الفرع</label><input id="editFbUrl" type="text">
+            <label>الصلاحية</label>
+            <select id="editR">
+                <option value="cashier">فرع / Cashier</option>
+                <option value="admin">إدارة الفرع / Admin</option>
+            </select>
+            <label>لوجو الفرع</label><input id="editBranchLogoFile" type="file" accept="image/*">
+            <div>
+                <img id="editBranchLogoPreview" alt="Logo" style="max-height:55px;display:none;border:1px solid var(--border);border-radius:6px;background:#fff;padding:3px;">
+                <button id="clearEditBranchLogoBtn" type="button" class="btn-gray">إزالة لوجو الفرع</button>
+            </div>
+            <button id="saveUserEditBtn" type="button" class="btn-green">حفظ</button>
+            <button id="cancelUserEditBtn" type="button" class="btn-gray">إلغاء</button>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0;">فروع وحسابات الشركة الحالية</h3>
+            <table><thead><tr><th>اللوجو</th><th>الاسم</th><th>الباسورد</th><th>باسورد المرتجع</th><th>التليفون</th><th>فيسبوك الفرع</th><th>الصلاحية</th><th>تحكم</th></tr></thead><tbody id="usersBody"></tbody></table>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0;">إضافة موظف للشركة</h3>
+            <input id="newEmpCode" type="text" placeholder="الكود" class="inline-inp" style="width:120px;">
+            <input id="newEmpName" type="text" placeholder="الاسم" class="inline-inp" style="width:150px;">
+            <select id="newEmpBranch" class="inline-inp" style="width:155px;"></select>
+            <input id="newEmpSal" type="number" step="0.01" placeholder="المرتب الأساسي" class="inline-inp" style="width:125px;">
+            <input id="newEmpIns" type="number" step="0.01" placeholder="التأمينات" class="inline-inp" style="width:110px;">
+            <input id="newEmpHrs" type="number" step="0.5" value="9" placeholder="ساعات العقد" class="inline-inp" style="width:110px;">
+            <input id="newEmpHrPen" type="number" step="0.01" placeholder="خصم الساعة" class="inline-inp" style="width:110px;">
+            <input id="newEmpOtRate" type="number" step="0.01" value="50" placeholder="أجر الإضافي" class="inline-inp" style="width:110px;">
+            <input id="newEmpUnitComm" type="number" step="0.01" placeholder="عمولة القطعة" class="inline-inp" style="width:115px;">
+            <input id="newEmpPctComm" type="number" step="0.01" placeholder="النسبة %" class="inline-inp" style="width:100px;">
+            <input id="newEmpLeaveLimit" type="number" value="21" placeholder="حد الإجازات" class="inline-inp" style="width:130px;">
+            <button id="addEmpBtn" type="button" class="btn-green">إضافة موظف</button>
+            <h4>قائمة موظفي الشركة</h4>
+            <table><thead><tr><th>الكود</th><th>الاسم</th><th>الفرع</th><th>المرتب</th><th>العقد</th><th>خصم الساعة</th><th>أجر الإضافي</th><th>العمولة</th><th>حد الإجازات</th><th>قطع الشهر</th></tr></thead><tbody id="staffListBody"></tbody></table>
+        </div>
+    </div>
+
+    <div id="secInvoiceCfg" class="section">
+        <div class="card">
+            <h3 style="margin-top:0;">إعدادات الفاتورة وحجمها واللوجو ورسالة العميل</h3>
+            <div class="receipt-designer-wrap">
+                <div class="receipt-designer-controls">
+                    <label>اسم الشركة</label><input id="cfgStoreName" type="text">
+                    <label>حجم ومقاس الفاتورة الحرارية</label>
+                    <select id="cfgPaperSize">
+                        <option value="80mm">80mm</option>
+                        <option value="58mm">58mm</option>
+                    </select>
+                    <label>لوجو الشركة</label><input id="cfgStoreLogoFile" type="file" accept="image/*">
+                    <div>
+                        <img id="cfgStoreLogoPreview" alt="Logo" style="max-height:70px;max-width:190px;display:none;border:1px solid var(--border);border-radius:8px;padding:4px;background:#fff;">
+                        <button id="clearStoreLogoBtn" type="button" class="btn-gray">إزالة اللوجو</button>
+                    </div>
+                    <label>اختر الفرع</label><select id="cfgPreviewBranchSel"></select>
+                    <label>لوجو الفرع المحدد</label><input id="cfgBranchLogoFile" type="file" accept="image/*">
+                    <div>
+                        <img id="cfgBranchLogoPreview" alt="Branch Logo" style="max-height:60px;max-width:170px;display:none;border:1px solid var(--border);border-radius:8px;padding:4px;background:#fff;">
+                        <button id="clearCfgBranchLogoBtn" type="button" class="btn-gray">إزالة لوجو الفرع</button>
+                    </div>
+                    <label>رابط فيسبوك الفرع المحدد (QR)</label><input id="cfgBranchFbUrl" type="text">
+                    <label>رسالة خاصة للعميل</label><input id="cfgCustomerGreeting" type="text">
+                    <label>سياسة الاستبدال والاسترجاع</label><textarea id="cfgReturnPolicy" rows="2"></textarea>
+                    <h4>ترتيب وإظهار/إخفاء عناصر الفاتورة</h4>
+                    <div id="invoiceOrderList"></div>
+                    <button id="saveInvoiceCfgBtn" type="button" class="btn-green" style="margin-top:10px;">حفظ إعدادات الفاتورة</button>
+                </div>
+                <div class="receipt-designer-preview">
+                    <h4 style="text-align:center;">مجسّم الفاتورة المباشر</h4>
+                    <div id="liveReceiptModelBox"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="invoiceViewerModal" class="viewer-modal">
+    <div class="viewer-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 id="viewerTitle" style="margin:0;">تفاصيل الفاتورة</h3>
+            <button id="closeViewerBtn" type="button" class="btn-red">إغلاق</button>
+        </div>
+        <div id="viewerContent" style="background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:12px;"></div>
+        <div style="margin-top:12px;text-align:end;">
+            <button id="viewerPrintBtn" type="button" class="btn-blue">طباعة الفاتورة</button>
+        </div>
+    </div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+var STORE_KEY = "ms_platform_full_all_updates_v1";
+var DEFAULT_ORDER = [
+    { key: "logo", label: "لوجو الشركة / الفرع", visible: true },
+    { key: "qr", label: "QR كود صفحة فيسبوك الفرع", visible: true },
+    { key: "branch", label: "رقم واسم الفرع", visible: true },
+    { key: "meta", label: "بيانات الفاتورة والتاريخ والكاشير والعميل", visible: true },
+    { key: "items", label: "جدول الأصناف", visible: true },
+    { key: "totals", label: "الإجماليات وطريقة الدفع", visible: true },
+    { key: "custMsg", label: "رسالة خاصة للعميل", visible: true },
+    { key: "policy", label: "سياسة الاستبدال والاسترجاع", visible: true },
+    { key: "phone", label: "رقم تليفون الفرع", visible: true }
+];
+
+var db = {
+    platform: {
+        name: "MS Platform",
+        ownerPin: "0000",
+        logo: "",
+        darkMode: false,
+        lang: "ar",
+        currencyLabel: "ج.م",
+        geminiApiKey: "",
+        aiCustomRules: [],
+        syncServerUrl: "",
+        syncSecretKey: "",
+        autoSyncIntervalSec: 5
+    },
+    companies: [
+        {
+            id: "COMP-1",
+            name: "MS",
+            phone: "01000000000",
+            plan: "باقة الشركات والفروع",
+            subscriptionFee: 0,
+            subscriptionDuration: "سنوي",
+            subscriptionExpiry: "",
+            logo: "",
+            active: true,
+            paperSize: "80mm",
+            priceOverridePin: "123",
+            customerGreeting: "رسالة خاصة للعميل — نتمنى تزورنا مرة أخرى",
+            returnPolicy: "الاستبدال والاسترجاع خلال 14 يوماً مع إحضار الفاتورة.",
+            invoiceOrder: JSON.parse(JSON.stringify(DEFAULT_ORDER))
+        }
+    ],
+    users: [
+        { companyId: "COMP-1", fullName: "إدارة MS", pin: "123", returnPin: "123", phone: "01000000000", fbUrl: "https://facebook.com", logo: "", r: "admin" },
+        { companyId: "COMP-1", fullName: "بلو بلاك", pin: "111", returnPin: "999", phone: "01011111111", fbUrl: "https://facebook.com", logo: "", r: "cashier" }
+    ],
+    staff: [
+        { companyId: "COMP-1", code: "013", name: "مهاب", branchPin: "111", baseSalary: 5000, insurance: 300, contractHours: 9, hourPenalty: 50, overtimeRate: 50, leavePenalty: 150, leaveLimit: 21, unitCommission: 10, pctCommission: 0, salarySecret: "0130" }
+    ],
+    monthlyAdjustments: [],
+    branchRequests: [],
+    attendanceLogs: [],
+    products: [
+        { id: "P-101", companyId: "COMP-1", code: "101", barcode: "622101", name: "تيشيرت قطن أساسي", cost: 120, price: 250, minPrice: 200, qty: 50, branchQty: { "111": 25, "123": 25 } }
+    ],
+    sales: [],
+    returnsLog: [],
+    expenses: [],
+    obligations: [],
+    obligationPayments: [],
+    empTransactions: [],
+    journal: []
+};
+
+try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.companies) db = parsed;
+    }
+} catch (e) {}
+
+if (!db.platform) db.platform = { name: "MS Platform", ownerPin: "0000", logo: "", darkMode: false, lang: "ar", currencyLabel: "ج.م", geminiApiKey: "", aiCustomRules: [] };
+if (!db.platform.lang) db.platform.lang = "ar";
+if (typeof db.platform.darkMode !== "boolean") db.platform.darkMode = false;
+
+var I18N = {
+    ar: {
+        loginSubTxt: "منصة إدارة الشركات والفروع ونقاط البيع والحسابات والموارد البشرية (أوفلاين)",
+        pillOwner: "مالك المنصة",
+        pillCompanies: "شركات مستقلة",
+        pillBranches: "+10 فروع لكل شركة",
+        pillOffline: "يعمل بدون نت",
+        pillPwa: "تطبيق كمبيوتر وتليفون",
+        loginInstallHint: "ثبّت النظام كتطبيق مستقل على الكمبيوتر أو التليفون للعمل السريع والأمان.",
+        installAppBtn: "تثبيت التطبيق",
+        lblPin: "رقم السر / باسورد الدخول",
+        loginBtn: "دخول",
+        logoutBtn: "خروج",
+        themeBtnDark: "وضع نهاري ☀️",
+        themeBtnLight: "وضع داكن 🌙",
+        langBtn: "English (EN)",
+        tabOwner: "مالك المنصة والشركات",
+        tabPos: "نقطة البيع",
+        tabReturns: "المرتجعات",
+        tabExpenses: "المصروفات",
+        tabSalary: "المرتبات",
+        tabProd: "المخزون",
+        tabBranchRequests: "طلب سلفة وإجازة",
+        tabBranchCustody: "مخزون وعهدة الفروع",
+        tabDailyDetails: "التواريخ وتفاصيل البيع",
+        tabCustomers: "أرقام العملاء",
+        tabTreasury: "أرصدة الخزينة",
+        tabAnalytics: "تحليل البيانات والشركة",
+        tabAcc: "الحسابات والأرباح",
+        tabJournal: "القيود اليومية",
+        tabUsers: "فروع الشركة والموظفون",
+        tabInvoiceCfg: "إعدادات الفاتورة واللوجو",
+        backupBtn: "نسخة احتياطية كاملة",
+        exportCompanyBtn: "تصدير بيانات الشركة",
+        importJsonBtn: "استيراد JSON",
+        errWrongPin: "رقم السر غير صحيح",
+        errCompSuspended: "تم إيقاف حساب هذه الشركة مؤقتاً من قِبل مالك المنصة. يرجى مراجعة الإدارة.",
+        errCompExpired: "انتهت مدة اشتراك هذه الشركة بتاريخ: "
+    },
+    en: {
+        loginSubTxt: "Multi-Company, Branches, POS, Accounting & HR Management Platform (Offline)",
+        pillOwner: "Platform Owner",
+        pillCompanies: "Independent Companies",
+        pillBranches: "+10 Branches / Company",
+        pillOffline: "Works Offline",
+        pillPwa: "Desktop & Mobile App",
+        loginInstallHint: "Install the system as a standalone app on Desktop or Mobile for speed & security.",
+        installAppBtn: "Install App",
+        lblPin: "Access PIN / Login Password",
+        loginBtn: "Login",
+        logoutBtn: "Logout",
+        themeBtnDark: "Light Mode ☀️",
+        themeBtnLight: "Dark Mode 🌙",
+        langBtn: "عربي (AR)",
+        tabOwner: "Platform Owner & Companies",
+        tabPos: "Point of Sale (POS)",
+        tabReturns: "Returns & Exchange",
+        tabExpenses: "Expenses",
+        tabSalary: "Salaries & HR",
+        tabProd: "Inventory",
+        tabBranchRequests: "Advance & Leave Requests",
+        tabBranchCustody: "Branches Custody",
+        tabDailyDetails: "Daily Sales Details",
+        tabCustomers: "Customers Directory",
+        tabTreasury: "Treasury Balances",
+        tabAnalytics: "Analytics & Charts",
+        tabAcc: "Accounting & Profit",
+        tabJournal: "Daily Journal",
+        tabUsers: "Branches & Staff",
+        tabInvoiceCfg: "Invoice & Logo Settings",
+        backupBtn: "Full Backup",
+        exportCompanyBtn: "Export Company Data",
+        importJsonBtn: "Import JSON",
+        errWrongPin: "Invalid PIN / Password",
+        errCompSuspended: "This company account has been suspended by the Platform Owner.",
+        errCompExpired: "This company subscription expired on: "
+    }
+};
+
+function t(key) {
+    var lang = (db.platform && db.platform.lang === "en") ? "en" : "ar";
+    return (I18N[lang] && I18N[lang][key]) || (I18N.ar[key] || key);
+}
+
+function applyThemeAndLang() {
+    var isDark = !!(db.platform && db.platform.darkMode);
+    var lang = (db.platform && db.platform.lang === "en") ? "en" : "ar";
+
+    document.body.classList.toggle("dark-mode", isDark);
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    document.documentElement.lang = lang;
+    document.documentElement.dir = (lang === "en") ? "ltr" : "rtl";
+
+    var themeText = isDark ? t("themeBtnDark") : t("themeBtnLight");
+    var langText = t("langBtn");
+
+    ["loginThemeBtn", "themeBtn"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = themeText;
+    });
+    ["loginLangBtn", "langBtn"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = langText;
+    });
+
+    var textMap = [
+        ["loginSubTxt", "loginSubTxt"],
+        ["pillOwner", "pillOwner"],
+        ["pillCompanies", "pillCompanies"],
+        ["pillBranches", "pillBranches"],
+        ["pillOffline", "pillOffline"],
+        ["pillPwa", "pillPwa"],
+        ["loginInstallHint", "loginInstallHint"],
+        ["installAppBtnLogin", "installAppBtn"],
+        ["installAppBtnTop", "installAppBtn"],
+        ["lblPin", "lblPin"],
+        ["loginBtn", "loginBtn"],
+        ["logoutBtn", "logoutBtn"],
+        ["tabOwner", "tabOwner"],
+        ["tabPos", "tabPos"],
+        ["tabReturns", "tabReturns"],
+        ["tabExpenses", "tabExpenses"],
+        ["tabSalary", "tabSalary"],
+        ["tabProd", "tabProd"],
+        ["tabBranchCustody", "tabBranchCustody"],
+        ["tabDailyDetails", "tabDailyDetails"],
+        ["tabCustomers", "tabCustomers"],
+        ["tabTreasury", "tabTreasury"],
+        ["tabAnalytics", "tabAnalytics"],
+        ["tabAcc", "tabAcc"],
+        ["tabJournal", "tabJournal"],
+        ["tabUsers", "tabUsers"],
+        ["tabInvoiceCfg", "tabInvoiceCfg"],
+        ["backupBtn", "backupBtn"],
+        ["exportCompanyBtn", "exportCompanyBtn"],
+        ["importJsonBtn", "importJsonBtn"]
+    ];
+    textMap.forEach(function (pair) {
+        var el = document.getElementById(pair[0]);
+        if (el) el.textContent = t(pair[1]);
+    });
+
+    var reqBtn = document.getElementById("tabBranchRequests");
+    var badge = document.getElementById("pendingReqBadge");
+    if (reqBtn) {
+        var badgeHtml = badge ? badge.outerHTML : "";
+        reqBtn.innerHTML = t("tabBranchRequests") + " " + badgeHtml;
+    }
+
+    var pinInp = document.getElementById("pinInp");
+    if (pinInp) pinInp.placeholder = (lang === "en") ? "Enter PIN & press Enter..." : "اكتب الباسورد واضغط Enter...";
+}
+
+function toggleDarkMode(forceState) {
+    if (typeof forceState === "boolean") {
+        db.platform.darkMode = forceState;
+    } else {
+        db.platform.darkMode = !db.platform.darkMode;
+    }
+    saveAll();
+}
+
+function toggleLanguage(forceLang) {
+    if (forceLang === "ar" || forceLang === "en") {
+        db.platform.lang = forceLang;
+    } else {
+        db.platform.lang = (db.platform.lang === "en") ? "ar" : "en";
+    }
+    saveAll();
+}
+
+["loginThemeBtn", "themeBtn"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.onclick = function () { toggleDarkMode(); };
+});
+["loginLangBtn", "langBtn"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.onclick = function () { toggleLanguage(); };
+});
+
+var currentUser = null;
+var activeCompanyId = null;
+var cart = [];
+var selectedCartIndex = 0;
+var lastSale = null;
+var lastReturnReceipt = null;
+var unlockedStaffMap = {};
+var currentViewedSale = null;
+var deferredPwaPrompt = null;
+
+window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+});
+
+function triggerAppInstall() {
+    if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        deferredPwaPrompt.userChoice.then(function () { deferredPwaPrompt = null; });
+        return;
+    }
+    alert(db.platform.lang === "en"
+        ? "You can install the app from your browser menu (Install App / Add to Home Screen)."
+        : "يمكنك تثبيت النظام كتطبيق من قائمة المتصفح (Install app / Add to Home Screen).");
+}
+document.getElementById("installAppBtnLogin").onclick = triggerAppInstall;
+document.getElementById("installAppBtnTop").onclick = triggerAppInstall;
+
+function isOwner() { return currentUser && currentUser.r === "platform_owner"; }
+function isAdmin() { return currentUser && (currentUser.r === "admin" || currentUser.r === "platform_owner"); }
+function getCurrentCompany() { return db.companies.find(function (c) { return String(c.id) === String(activeCompanyId); }) || db.companies[0] || null; }
+function money(v) {
+    var n = Number(v) || 0;
+    return n.toFixed(2) + " " + ((db.platform && db.platform.currencyLabel) || "ج.م");
+}
+function getTodayDateKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function filterByCompany(arr) {
+    return (arr || []).filter(function (x) { return String(x.companyId) === String(activeCompanyId); });
+}
+
+function isCompanySubscriptionValid(comp) {
+    if (!comp) return { ok: false, reason: "الشركة غير موجودة" };
+    if (comp.active === false) {
+        return { ok: false, reason: t("errCompSuspended") };
+    }
+    if (comp.subscriptionExpiry) {
+        var today = getTodayDateKey();
+        if (String(comp.subscriptionExpiry) < today) {
+            return { ok: false, reason: t("errCompExpired") + comp.subscriptionExpiry };
+        }
+    }
+    return { ok: true, reason: "" };
+}
+
+function saveAll() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {}
+    applyThemeAndLang();
+    updateOwnerAiVisibility();
+    refreshAll();
+}
+
+function updateOwnerAiVisibility() {
+    var bar = document.getElementById("ownerAiCommanderBar");
+    if (!bar) return;
+    var activeSec = Array.from(document.getElementsByClassName("section")).find(function (s) { return s.style.display === "block"; });
+    var allowed = ["secPos", "secExpenses", "secSalary", "secOwner", "secProd", "secAcc"];
+    bar.style.display = (isOwner() && activeSec && allowed.indexOf(activeSec.id) !== -1) ? "block" : "none";
+}
+
+function executeAiCommandText(txt) {
+    var low = txt.toLowerCase();
+    var msgs = [];
+
+    if (low.indexOf("ليلي") !== -1 || low.indexOf("داكن") !== -1 || low.indexOf("dark") !== -1) {
+        db.platform.darkMode = true;
+        msgs.push("تفعيل الوضع الداكن (Dark Mode)");
+    }
+    if (low.indexOf("نهاري") !== -1 || low.indexOf("فاتح") !== -1 || low.indexOf("light") !== -1) {
+        db.platform.darkMode = false;
+        msgs.push("تفعيل الوضع النهاري (Light Mode)");
+    }
+    if (low.indexOf("انجليزي") !== -1 || low.indexOf("إنجليزي") !== -1 || low.indexOf("english") !== -1) {
+        db.platform.lang = "en";
+        msgs.push("تحويل لغة النظام إلى الإنجليزية (EN)");
+    }
+    if (low.indexOf("عربي") !== -1 || low.indexOf("العربية") !== -1 || low.indexOf("arabic") !== -1) {
+        db.platform.lang = "ar";
+        msgs.push("تحويل لغة النظام إلى العربية (AR)");
+    }
+    if (low.indexOf("دولار") !== -1 || low.indexOf("usd") !== -1) { db.platform.currencyLabel = "$"; msgs.push("تغيير العملة إلى $"); }
+    if (low.indexOf("ريال") !== -1 || low.indexOf("sar") !== -1) { db.platform.currencyLabel = "ر.س"; msgs.push("تغيير العملة إلى ر.س"); }
+    if (low.indexOf("جنيه") !== -1 || low.indexOf("egp") !== -1) { db.platform.currencyLabel = "ج.م"; msgs.push("تغيير العملة إلى ج.م"); }
+
+    var dMatch = txt.match(/(?:خصم|discount)\s*(\d+(?:\.\d+)?)/i);
+    if (dMatch) {
+        var discEl = document.getElementById("cartDisc");
+        if (discEl) { discEl.value = dMatch[1]; recalcCartTotals(); }
+        msgs.push("تطبيق خصم " + dMatch[1]);
+    }
+
+    db.platform.aiCustomRules.unshift({ id: Date.now(), prompt: txt, date: new Date().toLocaleString() });
+    saveAll();
+    return msgs;
+}
+
+document.getElementById("runOwnerAiBtn").onclick = function () {
+    if (!isOwner()) return;
+    var inp = document.getElementById("ownerAiPromptInp");
+    var txt = inp.value.trim();
+    if (!txt) return;
+    var msgs = executeAiCommandText(txt);
+    var log = document.getElementById("ownerAiLogBox");
+    log.style.display = "block";
+    log.textContent = "✅ تم التنفيذ الفوري وتحديث الواجهة: " + (msgs.length ? msgs.join(" | ") : ("تم حفظ وتطبيق الأمر: " + txt));
+    inp.value = "";
+};
+
+document.getElementById("ownerAiPromptInp").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("runOwnerAiBtn").click();
+    }
+});
+
+document.getElementById("downloadUpdatedHtmlBtn").onclick = function () {
+    if (!isOwner()) return;
+    var blob = new Blob(["<!DOCTYPE html>\n" + document.documentElement.outerHTML], { type: "text/html;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "MS_Full_System_Updated.html";
+    a.click();
+};
+
+function performLogin() {
+    var pinInp = document.getElementById("pinInp");
+    var errEl = document.getElementById("err");
+    var pin = pinInp.value.trim();
+    errEl.textContent = "";
+
+    if (!pin) {
+        errEl.textContent = t("errWrongPin");
+        return;
+    }
+
+    if (pin === String(db.platform.ownerPin || "0000")) {
+        currentUser = { fullName: (db.platform.lang === "en" ? "Platform Owner" : "مالك المنصة"), pin: pin, r: "platform_owner" };
+        activeCompanyId = (db.companies[0] && db.companies[0].id) || null;
+    } else {
+        var u = db.users.find(function (x) { return String(x.pin) === pin; });
+        if (!u) {
+            errEl.textContent = t("errWrongPin");
+            return;
+        }
+        var comp = db.companies.find(function (c) { return String(c.id) === String(u.companyId); });
+        var subCheck = isCompanySubscriptionValid(comp);
+        if (!subCheck.ok) {
+            errEl.textContent = subCheck.reason;
+            return;
+        }
+        currentUser = u;
+        activeCompanyId = u.companyId;
+    }
+
+    pinInp.value = "";
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    var curComp = getCurrentCompany();
+    document.getElementById("topStoreName").textContent = isOwner() ? (db.platform.name || "MS Platform") : ((curComp && curComp.name) || "MS");
+    document.getElementById("userLabel").textContent = (currentUser.fullName || currentUser.pin) + (curComp && !isOwner() ? " (" + curComp.name + ")" : "");
+    Array.from(document.getElementsByClassName("ownerOnly")).forEach(function (el) { el.style.display = isOwner() ? "inline-block" : "none"; });
+    Array.from(document.getElementsByClassName("adminOnly")).forEach(function (el) { el.style.display = isAdmin() ? "inline-block" : "none"; });
+    showTab(isOwner() ? "secOwner" : "secPos");
+    saveAll();
+}
+
+document.getElementById("loginBtn").onclick = performLogin;
+document.getElementById("pinInp").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.keyCode === 13) {
+        e.preventDefault();
+        performLogin();
+    }
+});
+
+document.getElementById("logoutBtn").onclick = function () {
+    currentUser = null;
+    document.getElementById("app").style.display = "none";
+    document.getElementById("loginBox").style.display = "flex";
+    setTimeout(function () { document.getElementById("pinInp").focus(); }, 50);
+};
+
+function showTab(id) {
+    Array.from(document.getElementsByClassName("section")).forEach(function (s) { s.style.display = "none"; });
+    var target = document.getElementById(id);
+    if (target) target.style.display = "block";
+    updateOwnerAiVisibility();
+    refreshAll();
+}
+
+var tabIds = ["tabOwner", "tabPos", "tabReturns", "tabExpenses", "tabSalary", "tabProd", "tabBranchRequests", "tabBranchCustody", "tabDailyDetails", "tabCustomers", "tabTreasury", "tabAnalytics", "tabAcc", "tabJournal", "tabUsers", "tabInvoiceCfg"];
+var secIds = ["secOwner", "secPos", "secReturns", "secExpenses", "secSalary", "secProd", "secBranchRequests", "secBranchCustody", "secDailyDetails", "secCustomers", "secTreasury", "secAnalytics", "secAcc", "secJournal", "secUsers", "secInvoiceCfg"];
+tabIds.forEach(function (tid, idx) {
+    var btn = document.getElementById(tid);
+    if (btn) btn.onclick = function () { showTab(secIds[idx]); };
+});
+
+// ================= إدارة الشركات والاشتراكات (مالك المنصة) =================
+document.getElementById("saveOwnerPinBtn").onclick = function () {
+    if (!isOwner()) return;
+    var pName = document.getElementById("ownerPlatformNameInp").value.trim();
+    var nPin = document.getElementById("ownerNewPinInp").value.trim();
+    if (pName) db.platform.name = pName;
+    if (nPin) {
+        db.platform.ownerPin = nPin;
+        currentUser.pin = nPin;
+    }
+    document.getElementById("ownerNewPinInp").value = "";
+    saveAll();
+    document.getElementById("ownerPinSavedMsg").textContent = "تم حفظ إعدادات وباسورد مالك المنصة!";
+};
+
+function calcExpiryFromDuration(durationText) {
+    var d = new Date();
+    var txt = String(durationText || "");
+    var numMatch = txt.match(/(\d+)/);
+    var n = numMatch ? parseInt(numMatch[1], 10) : 1;
+    if (txt.indexOf("يوم") !== -1 || txt.toLowerCase().indexOf("day") !== -1) {
+        d.setDate(d.getDate() + n);
+    } else if (txt.indexOf("سنة") !== -1 || txt.indexOf("سنوي") !== -1 || txt.toLowerCase().indexOf("year") !== -1) {
+        d.setFullYear(d.getFullYear() + n);
+    } else {
+        d.setMonth(d.getMonth() + n);
+    }
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+document.getElementById("addCompanyBtn").onclick = function () {
+    if (!isOwner()) return;
+    var cName = document.getElementById("newCompName").value.trim();
+    var adminName = document.getElementById("newCompAdminName").value.trim() || ("إدارة " + cName);
+    var adminPin = document.getElementById("newCompAdminPin").value.trim();
+    var phone = document.getElementById("newCompPhone").value.trim();
+    var fee = parseFloat(document.getElementById("newCompFee").value) || 0;
+    var duration = document.getElementById("newCompDuration").value.trim() || "شهر";
+    var expiry = document.getElementById("newCompExpiry").value;
+    var plan = document.getElementById("newCompPlan").value.trim() || "باقة الشركات";
+
+    if (!cName || !adminPin) {
+        alert("يرجى إدخال اسم الشركة وباسورد دخول الشركة.");
+        return;
+    }
+    if (adminPin === String(db.platform.ownerPin) || db.users.some(function (u) { return String(u.pin) === adminPin; })) {
+        alert("هذا الباسورد مستخدم بالفعل، يرجى اختيار باسورد آخر.");
+        return;
+    }
+    if (!expiry && duration) {
+        expiry = calcExpiryFromDuration(duration);
+    }
+
+    var newId = "COMP-" + (db.companies.length + 1) + "-" + String(Date.now()).slice(-3);
+    db.companies.push({
+        id: newId,
+        name: cName,
+        phone: phone,
+        plan: plan,
+        subscriptionFee: fee,
+        subscriptionDuration: duration,
+        subscriptionExpiry: expiry,
+        logo: "",
+        active: true,
+        paperSize: "80mm",
+        customerGreeting: "شكراً لتعاملكم مع " + cName,
+        returnPolicy: "الاستبدال والاسترجاع خلال 14 يوماً مع إحضار الفاتورة.",
+        invoiceOrder: JSON.parse(JSON.stringify(DEFAULT_ORDER))
+    });
+    db.users.push({
+        companyId: newId,
+        fullName: adminName,
+        pin: adminPin,
+        returnPin: adminPin,
+        phone: phone,
+        fbUrl: "",
+        logo: "",
+        r: "admin"
+    });
+
+    ["newCompName", "newCompAdminName", "newCompAdminPin", "newCompPhone", "newCompFee", "newCompDuration", "newCompExpiry", "newCompPlan"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.value = "";
+    });
+    saveAll();
+};
+
+function openEditCompanyModal(compId) {
+    var comp = db.companies.find(function (c) { return String(c.id) === String(compId); });
+    if (!comp) return;
+    var compAdmin = db.users.find(function (u) { return String(u.companyId) === String(compId) && u.r === "admin"; });
+    document.getElementById("editCompId").value = comp.id;
+    document.getElementById("editCompName").value = comp.name || "";
+    document.getElementById("editCompPin").value = compAdmin ? compAdmin.pin : "";
+    document.getElementById("editCompPhone").value = comp.phone || "";
+    document.getElementById("editCompFee").value = comp.subscriptionFee || 0;
+    document.getElementById("editCompDuration").value = comp.subscriptionDuration || "";
+    document.getElementById("editCompExpiry").value = comp.subscriptionExpiry || "";
+    document.getElementById("editCompPlan").value = comp.plan || "";
+    document.getElementById("editCompActive").value = (comp.active !== false) ? "true" : "false";
+    document.getElementById("editCompanyCard").style.display = "block";
+    document.getElementById("editCompanyCard").scrollIntoView({ behavior: "smooth" });
+}
+
+document.getElementById("saveCompEditBtn").onclick = function () {
+    if (!isOwner()) return;
+    var compId = document.getElementById("editCompId").value;
+    var comp = db.companies.find(function (c) { return String(c.id) === String(compId); });
+    if (!comp) return;
+
+    comp.name = document.getElementById("editCompName").value.trim() || comp.name;
+    comp.phone = document.getElementById("editCompPhone").value.trim();
+    comp.subscriptionFee = parseFloat(document.getElementById("editCompFee").value) || 0;
+    comp.subscriptionDuration = document.getElementById("editCompDuration").value.trim();
+    var expVal = document.getElementById("editCompExpiry").value;
+    if (!expVal && comp.subscriptionDuration) {
+        expVal = calcExpiryFromDuration(comp.subscriptionDuration);
+    }
+    comp.subscriptionExpiry = expVal;
+    comp.plan = document.getElementById("editCompPlan").value.trim();
+    comp.active = (document.getElementById("editCompActive").value === "true");
+
+    var newPin = document.getElementById("editCompPin").value.trim();
+    var compAdmin = db.users.find(function (u) { return String(u.companyId) === String(compId) && u.r === "admin"; });
+    if (compAdmin && newPin) {
+        compAdmin.pin = newPin;
+    }
+
+    document.getElementById("editCompanyCard").style.display = "none";
+    saveAll();
+};
+
+document.getElementById("cancelCompEditBtn").onclick = function () {
+    document.getElementById("editCompanyCard").style.display = "none";
+};
+
+function toggleCompanyLock(compId) {
+    if (!isOwner()) return;
+    var comp = db.companies.find(function (c) { return String(c.id) === String(compId); });
+    if (!comp) return;
+    comp.active = !(comp.active !== false);
+    saveAll();
+}
+
+function quickRenewCompany(compId, daysToAdd, labelText) {
+    if (!isOwner()) return;
+    var comp = db.companies.find(function (c) { return String(c.id) === String(compId); });
+    if (!comp) return;
+    var baseDate = new Date();
+    if (comp.subscriptionExpiry && comp.subscriptionExpiry > getTodayDateKey()) {
+        var parts = comp.subscriptionExpiry.split("-");
+        baseDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    }
+    baseDate.setDate(baseDate.getDate() + daysToAdd);
+    comp.subscriptionExpiry = baseDate.getFullYear() + "-" + String(baseDate.getMonth() + 1).padStart(2, "0") + "-" + String(baseDate.getDate()).padStart(2, "0");
+    comp.subscriptionDuration = labelText;
+    comp.active = true;
+    saveAll();
+}
+
+function switchToCompanyAsOwner(compId) {
+    if (!isOwner()) return;
+    activeCompanyId = compId;
+    var comp = getCurrentCompany();
+    document.getElementById("topStoreName").textContent = (comp && comp.name) || "MS";
+    showTab("secPos");
+}
+
+// ================= نقطة البيع (POS) =================
+function getProductMinFloorPrice(prodOrId) {
+    var prod = (typeof prodOrId === "object" && prodOrId !== null)
+        ? prodOrId
+        : db.products.find(function (p) { return String(p.id) === String(prodOrId) && String(p.companyId) === String(activeCompanyId); });
+    if (!prod) return 0;
+    var val = parseFloat(prod.minPrice);
+    if (!isNaN(val) && val > 0) return val;
+    return 0;
+}
+
+function evaluateCartPriceFloors() {
+    var violations = [];
+    if (!cart.length) {
+        return { blocked: false, violations: [], floorTotal: 0, sub: 0, disc: 0, net: 0 };
+    }
+    var sub = 0;
+    var floorTotal = 0;
+    cart.forEach(function (item) {
+        var unitPrice = Number(item.price) || 0;
+        var unitMin = Number(item.minPrice) || getProductMinFloorPrice(item.id) || 0;
+        var qty = Number(item.qty) || 0;
+        sub += unitPrice * qty;
+        floorTotal += unitMin * qty;
+        if (unitMin > 0 && unitPrice < unitMin) {
+            violations.push("الصنف [" + item.name + "] سعر القطعة (" + money(unitPrice) + ") أقل من آخر سعر للقطعة (" + money(unitMin) + ")");
+        }
+    });
+    var disc = Math.max(0, parseFloat(document.getElementById("cartDisc").value) || 0);
+    var net = Math.max(0, sub - disc);
+    if (floorTotal > 0 && net < floorTotal) {
+        violations.push("الإجمالي بعد الخصم (" + money(net) + ") وصل أو نزل عن الحد الأدنى المحدد من الشركة (" + money(floorTotal) + ")");
+    }
+    return {
+        blocked: violations.length > 0,
+        violations: violations,
+        floorTotal: floorTotal,
+        sub: sub,
+        disc: disc,
+        net: net
+    };
+}
+
+function getAllowedOverridePins() {
+    var pins = [];
+    var comp = getCurrentCompany();
+    if (comp && comp.priceOverridePin) pins.push(String(comp.priceOverridePin).trim());
+    var cUsers = filterByCompany(db.users);
+    cUsers.forEach(function (u) {
+        if (u.r === "admin" && u.pin) pins.push(String(u.pin).trim());
+        if (u.r === "admin" && u.returnPin) pins.push(String(u.returnPin).trim());
+    });
+    if (db.platform && db.platform.ownerPin) pins.push(String(db.platform.ownerPin).trim());
+    return pins.filter(Boolean);
+}
+
+function isPriceOverridePinValid() {
+    var pinEl = document.getElementById("posPriceOverridePin");
+    var entered = pinEl ? pinEl.value.trim() : "";
+    if (!entered) return false;
+    return getAllowedOverridePins().indexOf(entered) !== -1;
+}
+
+function recalcCartTotals() {
+    var qtySum = 0;
+    var sub = 0;
+    cart.forEach(function (item) {
+        qtySum += item.qty;
+        sub += item.price * item.qty;
+    });
+    var disc = Math.max(0, parseFloat(document.getElementById("cartDisc").value) || 0);
+    var net = Math.max(0, sub - disc);
+    var pCash = Math.max(0, parseFloat(document.getElementById("payCash").value) || 0);
+    var pOther = Math.max(0, parseFloat(document.getElementById("payOther").value) || 0);
+    var paid = pCash + pOther;
+    var change = paid - net;
+
+    document.getElementById("cartQtyTotal").textContent = qtySum;
+    document.getElementById("cartSub").textContent = money(sub);
+    document.getElementById("cartNet").textContent = money(net);
+    document.getElementById("paidSum").textContent = money(paid);
+    document.getElementById("changeDue").textContent = money(change);
+
+    var alertBox = document.getElementById("priceFloorAlertBox");
+    var authBox = document.getElementById("priceOverrideAuthBox");
+    var statusEl = document.getElementById("posPriceOverrideStatus");
+    var check = evaluateCartPriceFloors();
+    var approved = check.blocked && isPriceOverridePinValid();
+
+    if (alertBox) {
+        if (check.blocked && !approved) {
+            alertBox.style.display = "block";
+            alertBox.innerHTML = "⛔ السعر وصل للحد المحدد من الشركة — يتطلب باسورد موافقة الإدارة لإتمام البيع:<br>" + check.violations.join("<br>");
+        } else if (check.blocked && approved) {
+            alertBox.style.display = "block";
+            alertBox.style.background = "rgba(5,150,105,0.12)";
+            alertBox.style.borderColor = "#059669";
+            alertBox.style.color = "#059669";
+            alertBox.innerHTML = "✅ تمت موافقة الإدارة بباسورد الاعتماد — يمكنك الآن إتمام الفاتورة.";
+        } else {
+            alertBox.style.display = "none";
+            alertBox.innerHTML = "";
+        }
+    }
+
+    if (authBox) {
+        authBox.style.display = check.blocked ? "block" : "none";
+    }
+    if (statusEl) {
+        var pinVal = document.getElementById("posPriceOverridePin") ? document.getElementById("posPriceOverridePin").value.trim() : "";
+        if (!check.blocked) {
+            statusEl.textContent = "";
+        } else if (!pinVal) {
+            statusEl.style.color = "#dc2626";
+            statusEl.textContent = "مطلوب باسورد الإدارة للموافقة على البيع بهذا السعر";
+        } else if (approved) {
+            statusEl.style.color = "#059669";
+            statusEl.textContent = "تمت الموافقة بنجاح";
+        } else {
+            statusEl.style.color = "#dc2626";
+            statusEl.textContent = "باسورد الإدارة غير صحيح";
+        }
+    }
+}
+
+["cartDisc", "payCash", "payOther", "posPriceOverridePin"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("input", recalcCartTotals);
+});
+
+function addToCart(prod) {
+    var minP = getProductMinFloorPrice(prod);
+    var existing = cart.find(function (c) { return String(c.id) === String(prod.id); });
+    if (existing) {
+        existing.qty += 1;
+        existing.minPrice = minP;
+    } else {
+        cart.push({ id: prod.id, code: prod.code, name: prod.name, price: Number(prod.price) || 0, minPrice: minP, cost: Number(prod.cost) || 0, qty: 1 });
+    }
+    selectedCartIndex = cart.length - 1;
+    renderCart();
+}
+
+function renderCart() {
+    var box = document.getElementById("cartList");
+    if (!box) return;
+    box.innerHTML = "";
+    cart.forEach(function (item, idx) {
+        var row = document.createElement("div");
+        row.className = "cart-item" + (idx === selectedCartIndex ? " selected-cart-item" : "");
+        row.innerHTML = "<strong>" + item.name + "</strong> (" + item.code + ") — السعر: " + money(item.price) +
+            " | الكمية: <span class='qty-click'>" + item.qty + "</span> = <strong>" + money(item.price * item.qty) + "</strong>" +
+            " <button type='button' class='btn-red' style='float:inline-end;padding:2px 7px;'>×</button>";
+        row.onclick = function () { selectedCartIndex = idx; renderCart(); };
+        row.querySelector("button").onclick = function (e) {
+            e.stopPropagation();
+            cart.splice(idx, 1);
+            if (selectedCartIndex >= cart.length) selectedCartIndex = Math.max(0, cart.length - 1);
+            renderCart();
+        };
+        box.appendChild(row);
+    });
+    recalcCartTotals();
+}
+
+document.getElementById("posSearch").addEventListener("input", renderPosProducts);
+function renderPosProducts() {
+    var q = (document.getElementById("posSearch").value || "").trim().toLowerCase();
+    var list = document.getElementById("posList");
+    if (!list) return;
+    list.innerHTML = "";
+    var cProds = filterByCompany(db.products);
+    cProds.filter(function (p) {
+        return !q || String(p.code).toLowerCase().indexOf(q) !== -1 || String(p.barcode || "").toLowerCase().indexOf(q) !== -1 || String(p.name).toLowerCase().indexOf(q) !== -1;
+    }).forEach(function (p) {
+        var card = document.createElement("div");
+        card.className = "prod-card";
+        var bStock = (p.branchQty && currentUser && p.branchQty[currentUser.pin] !== undefined) ? p.branchQty[currentUser.pin] : p.qty;
+        card.innerHTML = "<strong>" + p.name + "</strong><br><small>كود: " + p.code + "</small><br><span style='color:#2563eb;font-weight:bold;'>" + money(p.price) + "</span><br><small>المتاح: " + (bStock || 0) + "</small>";
+        card.onclick = function () { addToCart(p); };
+        list.appendChild(card);
+    });
+}
+
+document.getElementById("posEmpCode").addEventListener("input", function () {
+    var code = this.value.trim();
+    var emp = filterByCompany(db.staff).find(function (s) { return String(s.code) === code; });
+    document.getElementById("posEmpPreview").textContent = emp ? (emp.name + " (" + emp.code + ")") : "-";
+});
+
+document.getElementById("clearCartBtn").onclick = function () {
+    cart = [];
+    selectedCartIndex = 0;
+    document.getElementById("posEmpCode").value = "";
+    document.getElementById("posEmpPreview").textContent = "-";
+    document.getElementById("posSearch").value = "";
+    document.getElementById("custName").value = "";
+    document.getElementById("custPhone").value = "";
+    document.getElementById("cartDisc").value = 0;
+    document.getElementById("payCash").value = 0;
+    document.getElementById("payOther").value = 0;
+    var ovPinEl = document.getElementById("posPriceOverridePin");
+    if (ovPinEl) ovPinEl.value = "";
+    var ovBoxEl = document.getElementById("priceOverrideAuthBox");
+    if (ovBoxEl) ovBoxEl.style.display = "none";
+    document.getElementById("posFormErr").textContent = "";
+    renderCart();
+    renderPosProducts();
+};
+
+document.getElementById("quickDiscBtn").onclick = function () {
+    var d = prompt("أدخل قيمة الخصم:", document.getElementById("cartDisc").value || "0");
+    if (d !== null) {
+        document.getElementById("cartDisc").value = Math.max(0, parseFloat(d) || 0);
+        recalcCartTotals();
+    }
+};
+
+document.getElementById("quickQtyBtn").onclick = function () {
+    if (!cart[selectedCartIndex]) return;
+    var q = prompt("أدخل الكمية الجديدة للصنف (" + cart[selectedCartIndex].name + "):", cart[selectedCartIndex].qty);
+    if (q !== null) {
+        var nq = parseInt(q, 10);
+        if (nq > 0) cart[selectedCartIndex].qty = nq;
+        renderCart();
+    }
+};
+
+document.getElementById("sellBtn").onclick = function () {
+    var err = document.getElementById("posFormErr");
+    err.textContent = "";
+    var empCode = document.getElementById("posEmpCode").value.trim();
+    var custName = document.getElementById("custName").value.trim() || "عميل نقدي";
+    var custPhone = document.getElementById("custPhone").value.trim() || "-";
+    if (!empCode) { err.textContent = "يرجى إدخال كود موظف البايع أولاً"; return; }
+    if (!cart.length) { err.textContent = "السلة فارغة!"; return; }
+    var floorCheck = evaluateCartPriceFloors();
+    var overrideApproved = false;
+    if (floorCheck.blocked) {
+        if (!isPriceOverridePinValid()) {
+            var authBoxEl = document.getElementById("priceOverrideAuthBox");
+            if (authBoxEl) authBoxEl.style.display = "block";
+            var pinField = document.getElementById("posPriceOverridePin");
+            if (pinField) pinField.focus();
+            err.textContent = "⛔ تم الوصول لآخر سعر للقطعة المحدد من الشركة — أدخل باسورد موافقة الإدارة لإتمام البيع.";
+            return;
+        }
+        overrideApproved = true;
+    }
+
+    var emp = filterByCompany(db.staff).find(function (s) { return String(s.code) === empCode; });
+    var sub = 0, qtySum = 0;
+    cart.forEach(function (i) { sub += i.price * i.qty; qtySum += i.qty; });
+    var disc = Math.max(0, parseFloat(document.getElementById("cartDisc").value) || 0);
+    var net = Math.max(0, sub - disc);
+    var pCash = Math.max(0, parseFloat(document.getElementById("payCash").value) || 0);
+    var pOther = Math.max(0, parseFloat(document.getElementById("payOther").value) || 0);
+    var pOtherType = document.getElementById("payOtherType").value;
+
+    if (pCash === 0 && pOther === 0) {
+        pCash = net;
+    }
+
+    cart.forEach(function (ci) {
+        var prod = db.products.find(function (p) { return String(p.id) === String(ci.id); });
+        if (prod) {
+            if (prod.branchQty && currentUser && prod.branchQty[currentUser.pin] !== undefined) {
+                prod.branchQty[currentUser.pin] = Math.max(0, Number(prod.branchQty[currentUser.pin]) - ci.qty);
+            } else {
+                prod.qty = Math.max(0, Number(prod.qty) - ci.qty);
+            }
+        }
+    });
+
+    var saleObj = {
+        id: "INV-" + String(Date.now()).slice(-6),
+        companyId: activeCompanyId,
+        branchPin: currentUser.pin,
+        branchName: currentUser.fullName || "الفرع",
+        empCode: empCode,
+        empName: emp ? emp.name : empCode,
+        custName: custName,
+        custPhone: custPhone,
+        items: JSON.parse(JSON.stringify(cart)),
+        qty: qtySum,
+        subtotal: sub,
+        discount: disc,
+        total: net,
+        cashAmount: pCash,
+        otherAmount: pOther,
+        otherType: pOtherType,
+        priceOverrideApproved: overrideApproved,
+        dateKey: getTodayDateKey(),
+        createdAt: new Date().toLocaleString()
+    };
+
+    db.sales.unshift(saleObj);
+    lastSale = saleObj;
+    cart = [];
+    selectedCartIndex = 0;
+    document.getElementById("posEmpCode").value = "";
+    document.getElementById("posEmpPreview").textContent = "-";
+    document.getElementById("posSearch").value = "";
+    document.getElementById("custName").value = "";
+    document.getElementById("custPhone").value = "";
+    document.getElementById("cartDisc").value = 0;
+    document.getElementById("payCash").value = 0;
+    document.getElementById("payOther").value = 0;
+    document.getElementById("posFormErr").textContent = "";
+    renderCart();
+    saveAll();
+    renderPosProducts();
+    printSaleReceipt(saleObj);
+    setTimeout(function () {
+        var empEl = document.getElementById("posEmpCode");
+        if (empEl) empEl.focus();
+    }, 150);
+};
+
+function printSaleReceipt(sale) {
+    if (!sale) return;
+    var comp = getCurrentCompany();
+    var area = document.getElementById("printArea");
+    var rowsHtml = sale.items.map(function (i) {
+        return "<tr><td class='rcpt-item-nm'>" + i.name + "</td><td>" + i.qty + "</td><td>" + i.price.toFixed(2) + "</td><td>" + (i.price * i.qty).toFixed(2) + "</td></tr>";
+    }).join("");
+    area.innerHTML = "<div class='rcpt-sheet'>" +
+        "<div class='rcpt-center'><strong>" + ((comp && comp.name) || "MS") + "</strong></div>" +
+        "<div class='rcpt-branch-box'>" + sale.branchName + "</div>" +
+        "<div class='rcpt-meta-box'><div>فاتورة: " + sale.id + "</div><div></div><div>" + sale.dateKey + "</div>" +
+        "<div class='rcpt-meta-sub'>العميل: " + sale.custName + " (" + sale.custPhone + ")<br>البائع: " + sale.empName + "</div></div>" +
+        "<table class='rcpt-tbl'><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>" + rowsHtml + "</tbody></table>" +
+        "<div class='rcpt-tot-row'><span>الإجمالي قبل الخصم:</span><span>" + money(sale.subtotal) + "</span></div>" +
+        "<div class='rcpt-tot-row'><span>الخصم:</span><span>" + money(sale.discount) + "</span></div>" +
+        "<div class='rcpt-net-box'><span>الصافي المطلوب:</span><span>" + money(sale.total) + "</span></div>" +
+        "<div class='rcpt-cust-msg'>" + ((comp && comp.customerGreeting) || "شكراً لزيارتكم") + "</div>" +
+        "<div class='rcpt-policy'>" + ((comp && comp.returnPolicy) || "") + "</div>" +
+        "</div>";
+    window.print();
+}
+
+document.getElementById("printLastBtn").onclick = function () {
+    var target = lastSale || filterByCompany(db.sales)[0];
+    if (!target) { alert("لا توجد فواتير سابقة للطباعة."); return; }
+    printSaleReceipt(target);
+};
+
+// ================= أكواد المخزون وتعديل رصيد الفروع المباشر =================
+function ensureBranchQtyMap(prod) {
+    if (!prod.branchQty || typeof prod.branchQty !== "object") {
+        prod.branchQty = {};
+    }
+    return prod.branchQty;
+}
+
+function getProductBranchStock(prod, branchPin) {
+    var bMap = ensureBranchQtyMap(prod);
+    if (bMap[branchPin] !== undefined && bMap[branchPin] !== null) {
+        return Number(bMap[branchPin]) || 0;
+    }
+    return 0;
+}
+
+function setProductBranchStock(prod, branchPin, newQty) {
+    var bMap = ensureBranchQtyMap(prod);
+    var safeQty = Math.max(0, parseInt(newQty, 10) || 0);
+    bMap[branchPin] = safeQty;
+    return safeQty;
+}
+
+function applyBranchStockChange(branchPin, prodId, mode, rawQty, reason) {
+    var msgEl = document.getElementById("assignStockMsg");
+    if (!branchPin || !prodId) {
+        if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.textContent = "يرجى اختيار الفرع والصنف."; }
+        return false;
+    }
+    var prod = db.products.find(function (p) { return String(p.id) === String(prodId) && String(p.companyId) === String(activeCompanyId); });
+    if (!prod) return false;
+
+    var qtyNum = parseInt(rawQty, 10);
+    if (isNaN(qtyNum)) {
+        if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.textContent = "يرجى إدخال كمية صحيحة."; }
+        return false;
+    }
+
+    var currentBQty = getProductBranchStock(prod, branchPin);
+    var finalBQty = currentBQty;
+
+    if (mode === "set_exact") {
+        if (qtyNum < 0) {
+            if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.textContent = "الرصيد الفعلي لا يمكن أن يكون أقل من صفر."; }
+            return false;
+        }
+        finalBQty = qtyNum;
+    } else {
+        finalBQty = Math.max(0, currentBQty + qtyNum);
+    }
+
+    var deltaApplied = finalBQty - currentBQty;
+    setProductBranchStock(prod, branchPin, finalBQty);
+
+    if (deltaApplied > 0 && (Number(prod.qty) || 0) >= deltaApplied) {
+        prod.qty = (Number(prod.qty) || 0) - deltaApplied;
+    } else if (deltaApplied < 0) {
+        prod.qty = (Number(prod.qty) || 0) + Math.abs(deltaApplied);
+    }
+
+    var branchObj = db.users.find(function (u) { return String(u.companyId) === String(activeCompanyId) && String(u.pin) === String(branchPin); });
+    var branchLabel = branchObj ? (branchObj.fullName + " (" + branchObj.pin + ")") : branchPin;
+
+    db.journal.unshift({
+        id: "J-" + String(Date.now()).slice(-6),
+        companyId: activeCompanyId,
+        date: getTodayDateKey(),
+        desc: "تعديل رصيد فرع [" + branchLabel + "] للصنف [" + prod.code + " - " + prod.name + "] من " + currentBQty + " إلى " + finalBQty + (reason ? (" — " + reason) : ""),
+        dr: deltaApplied >= 0 ? ("مخزون فرع " + branchLabel) : "تسوية مخزون",
+        cr: deltaApplied >= 0 ? "مخزون الشركة" : ("مخزون فرع " + branchLabel),
+        amount: Math.abs(deltaApplied) * (Number(prod.cost) || Number(prod.price) || 0),
+        by: (currentUser && (currentUser.fullName || currentUser.pin)) || "النظام"
+    });
+
+    saveAll();
+    if (msgEl) {
+        msgEl.style.color = "#059669";
+        msgEl.textContent = "✅ تم تحديث رصيد [" + prod.code + " - " + prod.name + "] في فرع (" + branchLabel + ") من " + currentBQty + " إلى " + finalBQty;
+    }
+    return true;
+}
+
+document.getElementById("modeAddBtn").onclick = function () {
+    document.getElementById("stockActionModeSel").value = "delta";
+    var qInp = document.getElementById("assignQtyInp");
+    qInp.placeholder = "أدخل كمية الإدخال (مثال: 15)";
+    if (!qInp.value) qInp.value = "1";
+    document.getElementById("stockModeHint").textContent = "الوضع الحالي: + إدخال رصيد للفرع";
+    qInp.focus();
+};
+
+document.getElementById("modeOutBtn").onclick = function () {
+    document.getElementById("stockActionModeSel").value = "delta";
+    var qInp = document.getElementById("assignQtyInp");
+    qInp.placeholder = "أدخل كمية الإخراج (مثال: 5)";
+    var curVal = Math.abs(parseInt(qInp.value, 10) || 1);
+    qInp.value = String(-curVal);
+    document.getElementById("stockModeHint").textContent = "الوضع الحالي: - إخراج رصيد من الفرع";
+    qInp.focus();
+};
+
+document.getElementById("modeSetBtn").onclick = function () {
+    document.getElementById("stockActionModeSel").value = "set_exact";
+    var qInp = document.getElementById("assignQtyInp");
+    qInp.placeholder = "أدخل الرصيد الفعلي الجديد (=)";
+    document.getElementById("stockModeHint").textContent = "الوضع الحالي: = ضبط الرصيد الفعلي مباشرة";
+    qInp.focus();
+};
+
+document.getElementById("stockActionModeSel").onchange = function () {
+    var m = this.value;
+    document.getElementById("stockModeHint").textContent = (m === "set_exact")
+        ? "الوضع الحالي: = ضبط الرصيد الفعلي مباشرة"
+        : "الوضع الحالي: إدخال / إخراج (+/- كمية)";
+};
+
+document.getElementById("assignStockBtn").onclick = function () {
+    if (!isAdmin()) return;
+    var bPin = document.getElementById("assignBranchSel").value;
+    var pId = document.getElementById("assignProdSel").value;
+    var mode = document.getElementById("stockActionModeSel").value;
+    var qtyVal = document.getElementById("assignQtyInp").value;
+    var reason = document.getElementById("stockAdjustReasonInp").value.trim();
+    if (applyBranchStockChange(bPin, pId, mode, qtyVal, reason)) {
+        document.getElementById("assignQtyInp").value = "";
+        document.getElementById("stockAdjustReasonInp").value = "";
+    }
+};
+
+function openEditProdModal(prodId) {
+    var prod = db.products.find(function (p) { return String(p.id) === String(prodId) && String(p.companyId) === String(activeCompanyId); });
+    if (!prod) return;
+    document.getElementById("editProdId").value = prod.id;
+    document.getElementById("editProdCode").value = prod.code || "";
+    document.getElementById("editProdBarcode").value = prod.barcode || "";
+    document.getElementById("editProdName").value = prod.name || "";
+    document.getElementById("editProdCost").value = prod.cost || 0;
+    document.getElementById("editProdPrice").value = prod.price || 0;
+    document.getElementById("editProdMinPrice").value = prod.minPrice || 0;
+    document.getElementById("editProdQty").value = prod.qty || 0;
+    document.getElementById("editProdCard").style.display = "block";
+    document.getElementById("editProdCard").scrollIntoView({ behavior: "smooth" });
+}
+
+document.getElementById("saveProdEditBtn").onclick = function () {
+    if (!isAdmin()) return;
+    var prodId = document.getElementById("editProdId").value;
+    var prod = db.products.find(function (p) { return String(p.id) === String(prodId) && String(p.companyId) === String(activeCompanyId); });
+    if (!prod) return;
+
+    var newCode = document.getElementById("editProdCode").value.trim();
+    var newName = document.getElementById("editProdName").value.trim();
+    if (!newCode || !newName) {
+        alert("كود واسم الصنف مطلوبان.");
+        return;
+    }
+    var dup = db.products.some(function (p) {
+        return String(p.companyId) === String(activeCompanyId) && String(p.id) !== String(prod.id) && String(p.code).toLowerCase() === newCode.toLowerCase();
+    });
+    if (dup) {
+        alert("هذا الكود مستخدم بالفعل لصنف آخر في الشركة.");
+        return;
+    }
+
+    prod.code = newCode;
+    prod.barcode = document.getElementById("editProdBarcode").value.trim();
+    prod.name = newName;
+    prod.cost = parseFloat(document.getElementById("editProdCost").value) || 0;
+    prod.price = parseFloat(document.getElementById("editProdPrice").value) || 0;
+    prod.minPrice = Math.max(0, parseFloat(document.getElementById("editProdMinPrice").value) || 0);
+    prod.qty = Math.max(0, parseInt(document.getElementById("editProdQty").value, 10) || 0);
+
+    document.getElementById("editProdCard").style.display = "none";
+    saveAll();
+};
+
+document.getElementById("cancelProdEditBtn").onclick = function () {
+    document.getElementById("editProdCard").style.display = "none";
+};
+
+function deleteProductById(prodId) {
+    if (!isAdmin()) return;
+    if (!confirm("هل تريد حذف هذا الصنف من مخزون الشركة؟")) return;
+    db.products = db.products.filter(function (p) { return !(String(p.id) === String(prodId) && String(p.companyId) === String(activeCompanyId)); });
+    saveAll();
+}
+
+// ================= إضافة صنف وفرع وموظف ومصروف =================
+document.getElementById("addProdBtn").onclick = function () {
+    if (!isAdmin()) return;
+    var code = document.getElementById("pCode").value.trim();
+    var barcode = document.getElementById("pBarcode").value.trim();
+    var name = document.getElementById("pName").value.trim();
+    var cost = parseFloat(document.getElementById("pCost").value) || 0;
+    var price = parseFloat(document.getElementById("pPrice").value) || 0;
+    var minPrice = Math.max(0, parseFloat(document.getElementById("pMinPrice").value) || 0);
+    var qty = Math.max(0, parseInt(document.getElementById("pQty").value, 10) || 0);
+    if (!code || !name) {
+        alert("يرجى إدخال كود المنتج واسم الصنف.");
+        return;
+    }
+    var exists = db.products.some(function (p) {
+        return String(p.companyId) === String(activeCompanyId) && String(p.code).toLowerCase() === code.toLowerCase();
+    });
+    if (exists) {
+        alert("كود المنتج (" + code + ") موجود بالفعل في هذه الشركة.");
+        return;
+    }
+    db.products.push({ id: "P-" + Date.now(), companyId: activeCompanyId, code: code, barcode: barcode, name: name, cost: cost, price: price, minPrice: minPrice, qty: qty, branchQty: {} });
+    ["pCode", "pBarcode", "pName", "pCost", "pPrice", "pMinPrice", "pQty"].forEach(function (id) { document.getElementById(id).value = ""; });
+    saveAll();
+};
+
+document.getElementById("addUserBtn").onclick = function () {
+    var fullName = document.getElementById("newFullName").value.trim();
+    var pin = document.getElementById("newPin").value.trim();
+    var returnPin = document.getElementById("newReturnPin").value.trim() || pin;
+    var phone = document.getElementById("newPhone").value.trim();
+    var fbUrl = document.getElementById("newFbUrl").value.trim();
+    var r = document.getElementById("newR").value;
+    if (!fullName || !pin) return;
+    if (pin === String(db.platform.ownerPin) || db.users.some(function (u) { return String(u.pin) === pin; })) {
+        alert("الباسورد مستخدم بالفعل!");
+        return;
+    }
+    db.users.push({ companyId: activeCompanyId, fullName: fullName, pin: pin, returnPin: returnPin, phone: phone, fbUrl: fbUrl, logo: "", r: r });
+    ["newFullName", "newPin", "newReturnPin", "newPhone", "newFbUrl"].forEach(function (id) { document.getElementById(id).value = ""; });
+    saveAll();
+};
+
+document.getElementById("addExpBtn").onclick = function () {
+    var type = document.getElementById("expType").value;
+    var empCode = document.getElementById("expEmpCode").value.trim();
+    var empName = document.getElementById("expEmpName").value.trim();
+    var note = document.getElementById("expNote").value.trim();
+    var amt = parseFloat(document.getElementById("expAmt").value) || 0;
+    var method = document.getElementById("expMethod").value;
+    if (amt <= 0) return;
+    db.expenses.unshift({
+        id: "EXP-" + Date.now(),
+        companyId: activeCompanyId,
+        type: type,
+        empCode: empCode,
+        empName: empName,
+        note: note,
+        amount: amt,
+        method: method,
+        by: currentUser.fullName || currentUser.pin,
+        dateKey: getTodayDateKey(),
+        createdAt: new Date().toLocaleString()
+    });
+    ["expEmpCode", "expEmpName", "expNote", "expAmt"].forEach(function (id) { document.getElementById(id).value = ""; });
+    saveAll();
+};
+
+document.getElementById("backupBtn").onclick = function () {
+    var blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "MS_Platform_Full_Backup.json";
+    a.click();
+};
+
+document.getElementById("exportCompanyBtn").onclick = function () {
+    var comp = getCurrentCompany();
+    var payload = {
+        company: comp,
+        users: filterByCompany(db.users),
+        staff: filterByCompany(db.staff),
+        products: filterByCompany(db.products),
+        sales: filterByCompany(db.sales),
+        expenses: filterByCompany(db.expenses)
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = ((comp && comp.name) || "Company") + "_Backup.json";
+    a.click();
+};
+
+
+function syncStockSelectors(cUsers, cProds) {
+    var bSel = document.getElementById("assignBranchSel");
+    var pSel = document.getElementById("assignProdSel");
+    var cfSel = document.getElementById("custodyBranchFilter");
+
+    if (bSel) {
+        var prevB = bSel.value;
+        bSel.innerHTML = "";
+        cUsers.forEach(function (u) {
+            var opt = document.createElement("option");
+            opt.value = u.pin;
+            opt.textContent = u.fullName + " (" + u.pin + ")";
+            bSel.appendChild(opt);
+        });
+        if (prevB && cUsers.some(function (u) { return String(u.pin) === String(prevB); })) bSel.value = prevB;
+    }
+
+    if (pSel) {
+        var prevP = pSel.value;
+        pSel.innerHTML = "";
+        cProds.forEach(function (p) {
+            var opt = document.createElement("option");
+            opt.value = p.id;
+            opt.textContent = "[" + p.code + "] " + p.name + " (إدارة: " + (p.qty || 0) + ")";
+            pSel.appendChild(opt);
+        });
+        if (prevP && cProds.some(function (p) { return String(p.id) === String(prevP); })) pSel.value = prevP;
+    }
+
+    if (cfSel) {
+        var prevCF = cfSel.value;
+        cfSel.innerHTML = "<option value='ALL'>كل فروع الشركة</option>";
+        cUsers.forEach(function (u) {
+            var opt = document.createElement("option");
+            opt.value = u.pin;
+            opt.textContent = u.fullName + " (" + u.pin + ")";
+            cfSel.appendChild(opt);
+        });
+        if (prevCF) cfSel.value = prevCF;
+    }
+}
+
+function renderBranchCustodyView(cUsers, cProds) {
+    var box = document.getElementById("allBranchesCustodyBox");
+    if (!box) return;
+    var filterPin = (document.getElementById("custodyBranchFilter") && document.getElementById("custodyBranchFilter").value) || "ALL";
+    var q = ((document.getElementById("custodySearchInp") && document.getElementById("custodySearchInp").value) || "").trim().toLowerCase();
+
+    var filteredProds = cProds.filter(function (p) {
+        return !q || String(p.code).toLowerCase().indexOf(q) !== -1 || String(p.barcode || "").toLowerCase().indexOf(q) !== -1 || String(p.name).toLowerCase().indexOf(q) !== -1;
+    });
+
+    var targetBranches = (filterPin === "ALL") ? cUsers : cUsers.filter(function (u) { return String(u.pin) === String(filterPin); });
+
+    box.innerHTML = "";
+    if (!targetBranches.length) {
+        box.textContent = "لا توجد فروع مسجلة لهذه الشركة.";
+        return;
+    }
+
+    targetBranches.forEach(function (br) {
+        var wrap = document.createElement("div");
+        wrap.className = "inv-box";
+        var h4 = document.createElement("h4");
+        h4.style.marginTop = "0";
+        h4.textContent = "الفرع: " + br.fullName + " (باسورد/كود: " + br.pin + ")";
+        wrap.appendChild(h4);
+
+        var tbl = document.createElement("table");
+        tbl.innerHTML = "<thead><tr><th>الكود</th><th>الصنف</th><th>سعر البيع</th><th>رصيد الفرع الحالي</th><th>إدخال / إخراج سريع</th><th>تعديل مباشر (=)</th></tr></thead>";
+        var tb = document.createElement("tbody");
+
+        filteredProds.forEach(function (p) {
+            var bQty = getProductBranchStock(p, br.pin);
+            var tr = document.createElement("tr");
+
+            var tdCode = document.createElement("td"); tdCode.textContent = p.code;
+            var tdName = document.createElement("td"); tdName.textContent = p.name;
+            var tdPrice = document.createElement("td"); tdPrice.textContent = money(p.price);
+            var tdQty = document.createElement("td"); tdQty.innerHTML = "<strong>" + bQty + "</strong>";
+
+            var tdDelta = document.createElement("td");
+            var plusBtn = document.createElement("button");
+            plusBtn.type = "button";
+            plusBtn.className = "btn-green";
+            plusBtn.textContent = "+1";
+            plusBtn.style.marginInlineEnd = "4px";
+            plusBtn.onclick = function () { applyBranchStockChange(br.pin, p.id, "delta", 1, "إدخال سريع +1"); };
+
+            var minusBtn = document.createElement("button");
+            minusBtn.type = "button";
+            minusBtn.className = "btn-red";
+            minusBtn.textContent = "-1";
+            minusBtn.style.marginInlineEnd = "4px";
+            minusBtn.onclick = function () { applyBranchStockChange(br.pin, p.id, "delta", -1, "إخراج سريع -1"); };
+
+            var deltaInp = document.createElement("input");
+            deltaInp.type = "number";
+            deltaInp.placeholder = "+/- كمية";
+            deltaInp.className = "inline-inp";
+            deltaInp.style.width = "85px";
+            deltaInp.style.margin = "0 4px 0 0";
+
+            var deltaApplyBtn = document.createElement("button");
+            deltaApplyBtn.type = "button";
+            deltaApplyBtn.className = "btn-blue";
+            deltaApplyBtn.textContent = "تنفيذ";
+            deltaApplyBtn.onclick = function () {
+                if (deltaInp.value === "") return;
+                applyBranchStockChange(br.pin, p.id, "delta", parseInt(deltaInp.value, 10), "إدخال/إخراج من عهدة الفرع");
+            };
+
+            tdDelta.appendChild(plusBtn);
+            tdDelta.appendChild(minusBtn);
+            tdDelta.appendChild(deltaInp);
+            tdDelta.appendChild(deltaApplyBtn);
+
+            var tdExact = document.createElement("td");
+            var exactInp = document.createElement("input");
+            exactInp.type = "number";
+            exactInp.min = "0";
+            exactInp.value = bQty;
+            exactInp.className = "inline-inp";
+            exactInp.style.width = "75px";
+            exactInp.style.margin = "0 4px 0 0";
+
+            var exactBtn = document.createElement("button");
+            exactBtn.type = "button";
+            exactBtn.className = "btn-purple";
+            exactBtn.textContent = "حفظ الرصيد";
+            exactBtn.onclick = function () {
+                applyBranchStockChange(br.pin, p.id, "set_exact", parseInt(exactInp.value, 10), "تعديل مباشر لرصيد الفرع");
+            };
+
+            tdExact.appendChild(exactInp);
+            tdExact.appendChild(exactBtn);
+
+            tr.appendChild(tdCode);
+            tr.appendChild(tdName);
+            tr.appendChild(tdPrice);
+            tr.appendChild(tdQty);
+            tr.appendChild(tdDelta);
+            tr.appendChild(tdExact);
+            tb.appendChild(tr);
+        });
+
+        tbl.appendChild(tb);
+        wrap.appendChild(tbl);
+        box.appendChild(wrap);
+    });
+}
+
+// ================= تحديث الجداول والشاشات =================
+function refreshAll() {
+    var cSales = filterByCompany(db.sales);
+    var cExp = filterByCompany(db.expenses);
+    var cProds = filterByCompany(db.products);
+    var cUsers = filterByCompany(db.users);
+    var today = getTodayDateKey();
+
+    syncStockSelectors(cUsers, cProds);
+
+    // الخزينة
+    var cash = 0, visa = 0, voda = 0, insta = 0, totalExp = 0;
+    cSales.forEach(function (s) {
+        cash += Number(s.cashAmount) || 0;
+        if (s.otherType === "فيزا") visa += Number(s.otherAmount) || 0;
+        else if (s.otherType === "فودافون كاش") voda += Number(s.otherAmount) || 0;
+        else if (s.otherType === "إنستاباي") insta += Number(s.otherAmount) || 0;
+    });
+    cExp.forEach(function (e) {
+        var a = Number(e.amount) || 0;
+        totalExp += a;
+        if (e.method === "كاش") cash -= a;
+        else if (e.method === "فيزا") visa -= a;
+        else if (e.method === "فودافون كاش") voda -= a;
+        else if (e.method === "إنستاباي") insta -= a;
+    });
+    var setTxt = function (id, val) { var el = document.getElementById(id); if (el) el.textContent = val; };
+    setTxt("bCash", money(cash));
+    setTxt("bVisa", money(visa));
+    setTxt("bVoda", money(voda));
+    setTxt("bInsta", money(insta));
+    setTxt("bTotal", money(cash + visa + voda + insta));
+    setTxt("bExpenses", money(totalExp));
+
+    // فواتير الفرع اليوم في POS
+    var branchBox = document.getElementById("myBranchInvoicesBox");
+    if (branchBox && currentUser) {
+        var todayBranchSales = cSales.filter(function (s) {
+            return s.dateKey === today && (isAdmin() || String(s.branchPin) === String(currentUser.pin));
+        });
+        var soldQtyToday = 0, soldAmtToday = 0;
+        branchBox.innerHTML = "";
+        todayBranchSales.forEach(function (s) {
+            soldQtyToday += Number(s.qty) || 0;
+            soldAmtToday += Number(s.total) || 0;
+            var div = document.createElement("div");
+            div.className = "order-row";
+            div.innerHTML = "<div><strong>" + s.id + "</strong> — " + s.custName + "<br><small>" + s.qty + " قطعة | " + money(s.total) + "</small></div>";
+            var pBtn = document.createElement("button");
+            pBtn.className = "btn-dark";
+            pBtn.textContent = "طباعة";
+            pBtn.onclick = function () { printSaleReceipt(s); };
+            div.appendChild(pBtn);
+            branchBox.appendChild(div);
+        });
+        setTxt("sumSoldQty", soldQtyToday);
+        setTxt("sumSoldAmt", money(soldAmtToday));
+    }
+
+    // جدول الشركات لمالك المنصة (مع التفعيل / القفل وتحديد المدة)
+    var cBody = document.getElementById("companiesBody");
+    if (cBody && isOwner()) {
+        var pNameInp = document.getElementById("ownerPlatformNameInp");
+        if (pNameInp && !pNameInp.value) pNameInp.value = db.platform.name || "MS Platform";
+        cBody.innerHTML = "";
+        db.companies.forEach(function (comp) {
+            var compBranches = db.users.filter(function (u) { return String(u.companyId) === String(comp.id); });
+            var compAdmin = compBranches.find(function (u) { return u.r === "admin"; });
+            var compSalesSum = db.sales.filter(function (s) { return String(s.companyId) === String(comp.id); })
+                .reduce(function (acc, s) { return acc + (Number(s.total) || 0); }, 0);
+
+            var isExpired = comp.subscriptionExpiry && String(comp.subscriptionExpiry) < today;
+            var isActive = (comp.active !== false) && !isExpired;
+
+            var tr = document.createElement("tr");
+            var durDisplay = (comp.subscriptionDuration || "-") + (comp.subscriptionExpiry ? (" (ينتهي: " + comp.subscriptionExpiry + ")") : "");
+            var cells = [
+                comp.id,
+                comp.name,
+                compAdmin ? compAdmin.pin : "-",
+                money(comp.subscriptionFee || 0),
+                durDisplay,
+                comp.plan || "-",
+                compBranches.length + " فرع",
+                money(compSalesSum)
+            ];
+            cells.forEach(function (val) {
+                var td = document.createElement("td");
+                td.textContent = val;
+                tr.appendChild(td);
+            });
+
+            var statusTd = document.createElement("td");
+            statusTd.innerHTML = isActive
+                ? "<span class='badge-dr'>✅ مفعّلة</span>"
+                : ("<span class='badge-cr'>🔒 " + (isExpired ? "منتهية المدة" : "موقوفة") + "</span>");
+            tr.appendChild(statusTd);
+
+            var ctrlTd = document.createElement("td");
+
+            var toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = (comp.active !== false) ? "btn-red" : "btn-green";
+            toggleBtn.textContent = (comp.active !== false) ? "قفل الشركة" : "تفعيل الشركة";
+            toggleBtn.style.marginInlineEnd = "4px";
+            toggleBtn.onclick = function () { toggleCompanyLock(comp.id); };
+
+            var monthBtn = document.createElement("button");
+            monthBtn.type = "button";
+            monthBtn.className = "btn-blue";
+            monthBtn.textContent = "+30 يوم";
+            monthBtn.style.marginInlineEnd = "4px";
+            monthBtn.onclick = function () { quickRenewCompany(comp.id, 30, "شهر (30 يوم)"); };
+
+            var yearBtn = document.createElement("button");
+            yearBtn.type = "button";
+            yearBtn.className = "btn-purple";
+            yearBtn.textContent = "+سنة";
+            yearBtn.style.marginInlineEnd = "4px";
+            yearBtn.onclick = function () { quickRenewCompany(comp.id, 365, "سنوي (365 يوم)"); };
+
+            var editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "btn-gold";
+            editBtn.textContent = "تعديل / مدة";
+            editBtn.style.marginInlineEnd = "4px";
+            editBtn.onclick = function () { openEditCompanyModal(comp.id); };
+
+            var enterBtn = document.createElement("button");
+            enterBtn.type = "button";
+            enterBtn.className = "btn-dark";
+            enterBtn.textContent = "دخول";
+            enterBtn.onclick = function () { switchToCompanyAsOwner(comp.id); };
+
+            ctrlTd.appendChild(toggleBtn);
+            ctrlTd.appendChild(monthBtn);
+            ctrlTd.appendChild(yearBtn);
+            ctrlTd.appendChild(editBtn);
+            ctrlTd.appendChild(enterBtn);
+            tr.appendChild(ctrlTd);
+            cBody.appendChild(tr);
+        });
+    }
+
+    // جدول المصروفات
+    var expBody = document.getElementById("expBody");
+    if (expBody) {
+        expBody.innerHTML = "";
+        cExp.forEach(function (e) {
+            var tr = document.createElement("tr");
+            [e.type, (e.empName || "") + " " + (e.empCode || ""), e.note || "-", money(e.amount), e.method, e.by || "-", e.createdAt || e.dateKey, e.id].forEach(function (v) {
+                var td = document.createElement("td");
+                td.textContent = v;
+                tr.appendChild(td);
+            });
+            expBody.appendChild(tr);
+        });
+    }
+
+    // جدول المخزون مع أرصدة الفروع وتعديل الكود والرصيد مباشرة
+    var prodHead = document.getElementById("prodHeadRow");
+    var prodBody = document.getElementById("prodBody");
+    var stockQ = ((document.getElementById("stockSearchInp") && document.getElementById("stockSearchInp").value) || "").trim().toLowerCase();
+    var selectedBranchPin = (document.getElementById("assignBranchSel") && document.getElementById("assignBranchSel").value) || (cUsers[0] && cUsers[0].pin) || "";
+
+    if (prodHead && prodBody) {
+        var branchHeaders = cUsers.map(function (u) { return "<th>فرع: " + u.fullName + " (" + u.pin + ")</th>"; }).join("");
+        prodHead.innerHTML = "<th>الكود</th><th>الباركود</th><th>الصنف</th><th>الشراء</th><th>البيع</th><th>آخر سعر للقطعة</th><th>رصيد الإدارة</th>" + branchHeaders + "<th>تعديل سريع للفرع</th><th>تحكم</th>";
+        prodBody.innerHTML = "";
+
+        cProds.filter(function (p) {
+            return !stockQ || String(p.code).toLowerCase().indexOf(stockQ) !== -1 || String(p.barcode || "").toLowerCase().indexOf(stockQ) !== -1 || String(p.name).toLowerCase().indexOf(stockQ) !== -1;
+        }).forEach(function (p) {
+            var tr = document.createElement("tr");
+            [p.code, p.barcode || "-", p.name, money(p.cost), money(p.price), (Number(p.minPrice) > 0 ? money(p.minPrice) : "-"), p.qty || 0].forEach(function (v) {
+                var td = document.createElement("td");
+                td.textContent = v;
+                tr.appendChild(td);
+            });
+
+            cUsers.forEach(function (u) {
+                var tdB = document.createElement("td");
+                var bVal = getProductBranchStock(p, u.pin);
+                tdB.innerHTML = "<strong>" + bVal + "</strong>";
+                tr.appendChild(tdB);
+            });
+
+            var tdQuick = document.createElement("td");
+            var quickQtyInp = document.createElement("input");
+            quickQtyInp.type = "number";
+            quickQtyInp.placeholder = "+/- أو =";
+            quickQtyInp.className = "inline-inp";
+            quickQtyInp.style.width = "78px";
+            quickQtyInp.style.margin = "0 3px 0 0";
+
+            var add1Btn = document.createElement("button");
+            add1Btn.type = "button";
+            add1Btn.className = "btn-green";
+            add1Btn.textContent = "+";
+            add1Btn.title = "إدخال +1 للفرع المختار";
+            add1Btn.style.marginInlineEnd = "3px";
+            add1Btn.onclick = function () {
+                var targetPin = document.getElementById("assignBranchSel").value || selectedBranchPin;
+                var val = quickQtyInp.value !== "" ? parseInt(quickQtyInp.value, 10) : 1;
+                applyBranchStockChange(targetPin, p.id, "delta", Math.abs(val), "إدخال سريع من جدول المخزون");
+            };
+
+            var sub1Btn = document.createElement("button");
+            sub1Btn.type = "button";
+            sub1Btn.className = "btn-red";
+            sub1Btn.textContent = "-";
+            sub1Btn.title = "إخراج -1 من الفرع المختار";
+            sub1Btn.style.marginInlineEnd = "3px";
+            sub1Btn.onclick = function () {
+                var targetPin = document.getElementById("assignBranchSel").value || selectedBranchPin;
+                var val = quickQtyInp.value !== "" ? Math.abs(parseInt(quickQtyInp.value, 10)) : 1;
+                applyBranchStockChange(targetPin, p.id, "delta", -val, "إخراج سريع من جدول المخزون");
+            };
+
+            var setBtn = document.createElement("button");
+            setBtn.type = "button";
+            setBtn.className = "btn-purple";
+            setBtn.textContent = "=";
+            setBtn.title = "ضبط رصيد الفرع المختار بالقيمة المدخلة";
+            setBtn.onclick = function () {
+                var targetPin = document.getElementById("assignBranchSel").value || selectedBranchPin;
+                if (quickQtyInp.value === "") {
+                    alert("اكتب الرصيد الجديد أولاً في الخانة.");
+                    return;
+                }
+                applyBranchStockChange(targetPin, p.id, "set_exact", parseInt(quickQtyInp.value, 10), "ضبط مباشر من جدول المخزون");
+            };
+
+            tdQuick.appendChild(quickQtyInp);
+            tdQuick.appendChild(add1Btn);
+            tdQuick.appendChild(sub1Btn);
+            tdQuick.appendChild(setBtn);
+            tr.appendChild(tdQuick);
+
+            var tdCtrl = document.createElement("td");
+            var editPBtn = document.createElement("button");
+            editPBtn.type = "button";
+            editPBtn.className = "btn-gold";
+            editPBtn.textContent = "تعديل كود/صنف";
+            editPBtn.style.marginInlineEnd = "4px";
+            editPBtn.onclick = function () { openEditProdModal(p.id); };
+
+            var delPBtn = document.createElement("button");
+            delPBtn.type = "button";
+            delPBtn.className = "btn-red";
+            delPBtn.textContent = "حذف";
+            delPBtn.onclick = function () { deleteProductById(p.id); };
+
+            tdCtrl.appendChild(editPBtn);
+            tdCtrl.appendChild(delPBtn);
+            tr.appendChild(tdCtrl);
+
+            prodBody.appendChild(tr);
+        });
+    }
+
+    renderBranchCustodyView(cUsers, cProds);
+
+    // جدول فروع الشركة
+    var usersBody = document.getElementById("usersBody");
+    if (usersBody) {
+        usersBody.innerHTML = "";
+        cUsers.forEach(function (u) {
+            var tr = document.createElement("tr");
+            ["-", u.fullName, u.pin, u.returnPin || "-", u.phone || "-", u.fbUrl || "-", u.r, "-"].forEach(function (v) {
+                var td = document.createElement("td");
+                td.textContent = v;
+                tr.appendChild(td);
+            });
+            usersBody.appendChild(tr);
+        });
+    }
+
+    renderPosProducts();
+    renderCart();
+}
+
+
+document.getElementById("stockSearchInp").addEventListener("input", refreshAll);
+document.getElementById("assignBranchSel").addEventListener("change", refreshAll);
+document.getElementById("custodyBranchFilter").addEventListener("change", refreshAll);
+document.getElementById("custodySearchInp").addEventListener("input", refreshAll);
+
+document.addEventListener("keydown", function (e) {
+    var posSec = document.getElementById("secPos");
+    if (!posSec || posSec.style.display !== "block") return;
+    if (e.key === "F1") { e.preventDefault(); document.getElementById("sellBtn").click(); }
+    else if (e.key === "F2") { e.preventDefault(); document.getElementById("quickDiscBtn").click(); }
+    else if (e.key === "F4") { e.preventDefault(); document.getElementById("quickQtyBtn").click(); }
+    else if (e.key === "Escape") { e.preventDefault(); document.getElementById("clearCartBtn").click(); }
+});
+
+// ================= الربط اللحظي التلقائي وتثبيت التطبيق على الكمبيوتر والتليفون =================
+var msChannel = null;
+var isApplyingRemoteSync = false;
+var lastSyncedSaleIds = {};
+
+function initBroadcastSync() {
+    try {
+        if ("BroadcastChannel" in window) {
+            msChannel = new BroadcastChannel("MS_PLATFORM_COMPANY_SYNC_V1");
+            msChannel.onmessage = function (ev) {
+                var msg = ev && ev.data;
+                if (!msg || !msg.companyId) return;
+                handleIncomingCompanySync(msg.companyId, msg.payload, "قناة الربط المباشر");
+            };
+        }
+    } catch (e) {}
+}
+
+window.addEventListener("storage", function (ev) {
+    if (ev.key !== STORE_KEY || !ev.newValue || isApplyingRemoteSync) return;
+    try {
+        var incomingDb = JSON.parse(ev.newValue);
+        if (!incomingDb || !Array.isArray(incomingDb.sales)) return;
+        var targetCompId = activeCompanyId || (incomingDb.companies && incomingDb.companies[0] && incomingDb.companies[0].id);
+        if (!targetCompId) return;
+        var compPayload = extractCompanyBundle(incomingDb, targetCompId);
+        handleIncomingCompanySync(targetCompId, compPayload, "مزامنة فورية بين النوافذ");
+    } catch (e) {}
+});
+
+function extractCompanyBundle(sourceDb, compId) {
+    return {
+        company: (sourceDb.companies || []).find(function (c) { return String(c.id) === String(compId); }) || null,
+        users: (sourceDb.users || []).filter(function (u) { return String(u.companyId) === String(compId); }),
+        staff: (sourceDb.staff || []).filter(function (s) { return String(s.companyId) === String(compId); }),
+        products: (sourceDb.products || []).filter(function (p) { return String(p.companyId) === String(compId); }),
+        sales: (sourceDb.sales || []).filter(function (s) { return String(s.companyId) === String(compId); }),
+        returnsLog: (sourceDb.returnsLog || []).filter(function (r) { return String(r.companyId) === String(compId); }),
+        expenses: (sourceDb.expenses || []).filter(function (e) { return String(e.companyId) === String(compId); }),
+        journal: (sourceDb.journal || []).filter(function (j) { return String(j.companyId) === String(compId); })
+    };
+}
+
+function mergeArrayById(existingArr, incomingArr) {
+    var map = {};
+    (existingArr || []).forEach(function (item) {
+        if (item && item.id !== undefined) map[String(item.id)] = item;
+    });
+    (incomingArr || []).forEach(function (item) {
+        if (item && item.id !== undefined) {
+            var key = String(item.id);
+            if (!map[key]) {
+                map[key] = item;
+            } else {
+                map[key] = Object.assign({}, map[key], item);
+            }
+        }
+    });
+    return Object.keys(map).map(function (k) { return map[k]; });
+}
+
+function handleIncomingCompanySync(compId, bundle, sourceLabel) {
+    if (!bundle || !compId) return;
+    isApplyingRemoteSync = true;
+    try {
+        var prevSales = (db.sales || []).filter(function (s) { return String(s.companyId) === String(compId); });
+        var prevSaleIds = {};
+        prevSales.forEach(function (s) { prevSaleIds[String(s.id)] = true; });
+
+        var otherCompSales = (db.sales || []).filter(function (s) { return String(s.companyId) !== String(compId); });
+        var mergedCompSales = mergeArrayById(prevSales, bundle.sales || []).sort(function (a, b) {
+            return String(b.id).localeCompare(String(a.id));
+        });
+        db.sales = otherCompSales.concat(mergedCompSales);
+
+        var newlyReceivedSales = mergedCompSales.filter(function (s) { return !prevSaleIds[String(s.id)]; });
+
+        if (Array.isArray(bundle.products) && bundle.products.length) {
+            var otherProds = (db.products || []).filter(function (p) { return String(p.companyId) !== String(compId); });
+            var curProds = (db.products || []).filter(function (p) { return String(p.companyId) === String(compId); });
+            db.products = otherProds.concat(mergeArrayById(curProds, bundle.products));
+        }
+
+        if (Array.isArray(bundle.expenses) && bundle.expenses.length) {
+            var otherExp = (db.expenses || []).filter(function (e) { return String(e.companyId) !== String(compId); });
+            var curExp = (db.expenses || []).filter(function (e) { return String(e.companyId) === String(compId); });
+            db.expenses = otherExp.concat(mergeArrayById(curExp, bundle.expenses));
+        }
+
+        if (Array.isArray(bundle.journal) && bundle.journal.length) {
+            var otherJ = (db.journal || []).filter(function (j) { return String(j.companyId) !== String(compId); });
+            var curJ = (db.journal || []).filter(function (j) { return String(j.companyId) === String(compId); });
+            db.journal = otherJ.concat(mergeArrayById(curJ, bundle.journal));
+        }
+
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {}
+        refreshAll();
+        updateSyncBarDisplay(sourceLabel || "مزامنة تلقائية");
+
+        if (newlyReceivedSales.length > 0 && String(activeCompanyId) === String(compId) && currentUser) {
+            var latest = newlyReceivedSales[0];
+            var ind = document.getElementById("liveSyncIndicator");
+            if (ind) {
+                ind.textContent = "🔔 وصلت فاتورة جديدة من فرع (" + (latest.branchName || "") + ") برقم " + latest.id + " بقيمة " + money(latest.total);
+            }
+        }
+    } finally {
+        isApplyingRemoteSync = false;
+    }
+}
+
+function broadcastCompanyUpdate(compId) {
+    if (!compId) return;
+    var bundle = extractCompanyBundle(db, compId);
+    if (msChannel) {
+        try {
+            msChannel.postMessage({ companyId: compId, payload: bundle, ts: Date.now() });
+        } catch (e) {}
+    }
+    var endpoint = (db.platform && db.platform.syncServerUrl) ? String(db.platform.syncServerUrl).trim() : "";
+    var roomKey = (db.platform && db.platform.syncSecretKey) ? String(db.platform.syncSecretKey).trim() : String(compId);
+    if (endpoint && /^https?:\/\//i.test(endpoint)) {
+        fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "push", companyId: compId, roomKey: roomKey, payload: bundle })
+        }).then(function () {
+            updateSyncBarDisplay("مزامنة سحابية مباشرة");
+        }).catch(function () {});
+    }
+    updateSyncBarDisplay("تحديث فوري للشركة");
+}
+
+function pullCompanyCloudUpdates() {
+    var endpoint = (db.platform && db.platform.syncServerUrl) ? String(db.platform.syncServerUrl).trim() : "";
+    var compId = activeCompanyId || (db.companies[0] && db.companies[0].id);
+    if (!endpoint || !/^https?:\/\//i.test(endpoint) || !compId) return;
+    var roomKey = (db.platform && db.platform.syncSecretKey) ? String(db.platform.syncSecretKey).trim() : String(compId);
+    var sep = endpoint.indexOf("?") === -1 ? "?" : "&";
+    fetch(endpoint + sep + "companyId=" + encodeURIComponent(compId) + "&roomKey=" + encodeURIComponent(roomKey))
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            var remoteBundle = data && (data.payload || data);
+            if (remoteBundle && (Array.isArray(remoteBundle.sales) || Array.isArray(remoteBundle.products))) {
+                handleIncomingCompanySync(compId, remoteBundle, "سحابة الأجهزة المرتبطة");
+            }
+        })
+        .catch(function () {});
+}
+
+function updateSyncBarDisplay(modeLabel) {
+    var comp = getCurrentCompany();
+    var tag = document.getElementById("liveSyncCompanyTag");
+    var tEl = document.getElementById("liveSyncLastTime");
+    var urlInp = document.getElementById("syncServerUrlInp");
+    var roomInp = document.getElementById("syncRoomKeyInp");
+    if (tag && comp) {
+        tag.textContent = "الشركة المتصلة: " + comp.name + " (" + comp.id + ")";
+    }
+    if (tEl) {
+        tEl.textContent = (modeLabel ? ("[" + modeLabel + "] ") : "") + "آخر تحديث: " + new Date().toLocaleTimeString();
+    }
+    if (urlInp && document.activeElement !== urlInp && db.platform && db.platform.syncServerUrl) {
+        urlInp.value = db.platform.syncServerUrl;
+    }
+    if (roomInp && document.activeElement !== roomInp) {
+        roomInp.value = (db.platform && db.platform.syncSecretKey) || (comp ? comp.id : "");
+    }
+}
+
+var _origSaveAll = saveAll;
+saveAll = function () {
+    _origSaveAll();
+    if (!isApplyingRemoteSync && activeCompanyId) {
+        broadcastCompanyUpdate(activeCompanyId);
+    }
+};
+
+document.getElementById("saveCloudSyncCfgBtn").onclick = function () {
+    var uVal = document.getElementById("syncServerUrlInp").value.trim();
+    var rVal = document.getElementById("syncRoomKeyInp").value.trim();
+    db.platform.syncServerUrl = uVal;
+    db.platform.syncSecretKey = rVal || activeCompanyId || "";
+    saveAll();
+    pullCompanyCloudUpdates();
+    alert("تم حفظ إعدادات ربط الفروع والشركة على الكمبيوتر والتليفون.");
+};
+
+document.getElementById("manualSyncNowBtn").onclick = function () {
+    if (activeCompanyId) broadcastCompanyUpdate(activeCompanyId);
+    pullCompanyCloudUpdates();
+};
+
+function setupStandalonePwaManifest() {
+    try {
+        var manifestObj = {
+            name: (db.platform && db.platform.name) || "MS Platform POS & Company Sync",
+            short_name: "MS Platform",
+            start_url: "./",
+            display: "standalone",
+            background_color: "#0f172a",
+            theme_color: "#2563eb",
+            dir: (db.platform && db.platform.lang === "en") ? "ltr" : "rtl",
+            lang: (db.platform && db.platform.lang) || "ar"
+        };
+        var mBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        var mUrl = URL.createObjectURL(mBlob);
+        var linkEl = document.querySelector("link[rel='manifest']");
+        if (!linkEl) {
+            linkEl = document.createElement("link");
+            linkEl.rel = "manifest";
+            document.head.appendChild(linkEl);
+        }
+        linkEl.href = mUrl;
+
+        if ("serviceWorker" in navigator && window.location.protocol.indexOf("http") === 0) {
+            var swCode = "self.addEventListener('install', e => { self.skipWaiting(); }); self.addEventListener('fetch', e => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });";
+            var swBlob = new Blob([swCode], { type: "application/javascript" });
+            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
+        }
+    } catch (e) {}
+}
+
+initBroadcastSync();
+setupStandalonePwaManifest();
+setInterval(function () {
+    pullCompanyCloudUpdates();
+}, 6000);
+
+// تهيئة الوضع الداكن/النهاري واللغة وتركيز حقل الباسورد عند الفتح
+applyThemeAndLang();
+updateSyncBarDisplay("جاهز");
+setTimeout(function () {
+    var pinEl = document.getElementById("pinInp");
+    if (pinEl) pinEl.focus();
+}, 100);
+</script>
+</body>
+</html>
